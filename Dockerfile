@@ -17,3 +17,4 @@ COPY --from=build /app/publish .
 ENV ASPNETCORE_URLS=http://0.0.0.0:${PORT:-3000}
 
 ENTRYPOINT ["dotnet", "BreakerTournament.dll"]
+
