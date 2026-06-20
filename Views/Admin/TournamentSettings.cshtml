@@ -1,0 +1,279 @@
+@model BreakerTournament.ViewModels.TournamentSettingsViewModel
+@{
+    ViewData["Title"] = "Turniereinstellungen";
+    var isAdmin = User.IsInRole("Administrator");
+}
+
+<div class="container py-5">
+    <h1 class="mb-4">Turniereinstellungen</h1>
+    <a href="/Admin" class="btn btn-secondary mb-3">← Zurück zum Dashboard</a>
+    
+    @if (!isAdmin)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Als Moderator können Sie Einstellungen ansehen, aber nicht ändern.
+        </div>
+    }
+    
+    <div class="content-card">
+        <form method="post" asp-action="TournamentSettings">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            
+            <!-- Grundeinstellungen -->
+            <h3 class="mb-3">Grundeinstellungen</h3>
+            
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Turniername</label>
+                <input asp-for="Name" class="form-control" disabled="@(!isAdmin)" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">Beschreibung</label>
+                <textarea asp-for="Description" class="form-control" rows="3" disabled="@(!isAdmin)"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="StartDate" class="form-label">Startdatum</label>
+                    <input asp-for="StartDate" class="form-control" type="date" disabled="@(!isAdmin)" />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="EndDate" class="form-label">Enddatum</label>
+                    <input asp-for="EndDate" class="form-control" type="date" disabled="@(!isAdmin)" />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="MaxTeams" class="form-label">Maximale Anzahl Teams</label>
+                <input asp-for="MaxTeams" class="form-control" type="number" min="2" max="32" disabled="@(!isAdmin)" />
+                <span asp-validation-for="MaxTeams" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3 form-check">
+                <input asp-for="RegistrationOpen" class="form-check-input" type="checkbox" disabled="@(!isAdmin)" />
+                <label asp-for="RegistrationOpen" class="form-check-label">Anmeldung geöffnet</label>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label">Turnierstatus</label>
+                <select asp-for="Status" class="form-select" disabled="@(!isAdmin)">
+                    <option value="0">Bevorstehend</option>
+                    <option value="1">Anmeldung läuft</option>
+                    <option value="2">Läuft</option>
+                    <option value="3">Abgeschlossen</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+            
+            <hr class="my-4" />
+            
+            <!-- Check-In Einstellungen -->
+            <h3 class="mb-3">Check-In Einstellungen</h3>
+            <p class="text-muted">Definieren Sie, wann Teams sich für Matches einchecken müssen.</p>
+            
+            <div class="mb-3">
+                <label asp-for="CheckInOpenMinutesBeforeMatch" class="form-label">
+                    Check-In öffnet (Minuten vor Match)
+                </label>
+                <input asp-for="CheckInOpenMinutesBeforeMatch" class="form-control" type="number" min="5" max="180" disabled="@(!isAdmin)" />
+                <div class="form-text">Zeitfenster-Beginn: 5-180 Minuten vor dem Match (Standard: 30)</div>
+                <span asp-validation-for="CheckInOpenMinutesBeforeMatch" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="CheckInCloseMinutesAfterMatchStart" class="form-label">
+                    Check-In schließt (Minuten nach Matchbeginn)
+                </label>
+                <input asp-for="CheckInCloseMinutesAfterMatchStart" class="form-control" type="number" min="0" max="60" disabled="@(!isAdmin)" />
+                <div class="form-text">Zeitfenster-Ende: 0-60 Minuten nach Matchbeginn (Standard: 5)</div>
+                <span asp-validation-for="CheckInCloseMinutesAfterMatchStart" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="CheckInReminderMinutesBeforeMatch" class="form-label">
+                    Erinnerung senden (Minuten vor Match)
+                </label>
+                <input asp-for="CheckInReminderMinutesBeforeMatch" class="form-control" type="number" min="1" max="120" disabled="@(!isAdmin)" />
+                <div class="form-text">Erinnerung an nicht-eingecheckte Teams: 1-120 Minuten vor Match (Standard: 10)</div>
+                <span asp-validation-for="CheckInReminderMinutesBeforeMatch" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3 form-check">
+                <input asp-for="AutomaticCheckInTokensEnabled" class="form-check-input" type="checkbox" disabled="@(!isAdmin)" />
+                <label asp-for="AutomaticCheckInTokensEnabled" class="form-check-label">
+                    Automatische Check-In-Token
+                </label>
+                <div class="form-text">Token werden automatisch generiert und per E-Mail versendet</div>
+            </div>
+            
+            <hr class="my-4" />
+            
+            <!-- Benachrichtigungseinstellungen -->
+            <h3 class="mb-3">Benachrichtigungseinstellungen</h3>
+            <p class="text-muted">Aktivieren oder deaktivieren Sie Benachrichtigungskanäle.</p>
+            
+            <div class="mb-3 form-check">
+                <input asp-for="EmailNotificationsEnabled" class="form-check-input" type="checkbox" disabled="@(!isAdmin)" />
+                <label asp-for="EmailNotificationsEnabled" class="form-check-label">
+                    E-Mail-Benachrichtigungen aktiviert
+                </label>
+                <div class="form-text">
+                    Teams erhalten E-Mails zu Match-Updates, Check-Ins und Ergebnissen
+                    @if (!Model.IsEmailConfigured)
+                    {
+                        <br />
+                        <span class="text-warning"><i class="bi bi-exclamation-triangle"></i> E-Mail ist nicht konfiguriert. Benachrichtigungen werden nicht versendet.</span>
+                    }
+                </div>
+                <span asp-validation-for="EmailNotificationsEnabled" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3 form-check">
+                <input asp-for="DiscordNotificationsEnabled" class="form-check-input" type="checkbox" disabled="@(!isAdmin)" />
+                <label asp-for="DiscordNotificationsEnabled" class="form-check-label">
+                    Discord-Benachrichtigungen aktiviert
+                </label>
+                <div class="form-text">
+                    Match-Updates werden im Discord-Server gepostet
+                    @if (!Model.IsDiscordConfigured)
+                    {
+                        <br />
+                        <span class="text-warning"><i class="bi bi-exclamation-triangle"></i> Discord ist nicht konfiguriert. Benachrichtigungen werden nicht versendet.</span>
+                    }
+                </div>
+                <span asp-validation-for="DiscordNotificationsEnabled" class="text-danger"></span>
+            </div>
+            
+            <hr class="my-4" />
+            
+            <!-- Turnierformat -->
+            <h3 class="mb-3">Turnierformat</h3>
+            <p class="text-muted">Das aktuelle Format bestimmt den Spielablauf und die Phasen des Turniers.</p>
+            
+            <div class="mb-3">
+                <label class="form-label">Aktuelles Format</label>
+                <div class="alert alert-info">
+                    <strong>@Model.AvailableFormats.FirstOrDefault(f => f.IsCurrent)?.Name</strong>
+                    <br />
+                    @Model.AvailableFormats.FirstOrDefault(f => f.IsCurrent)?.Description
+                </div>
+            </div>
+            
+            @if (Model.TournamentPhases.Any())
+            {
+                <div class="mb-3">
+                    <label class="form-label">Turnierphasen</label>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Reihenfolge</th>
+                                    <th>Name</th>
+                                    <th>Typ</th>
+                                    <th>Status</th>
+                                    <th>Start</th>
+                                    <th>Ende</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var phase in Model.TournamentPhases.OrderBy(p => p.Order))
+                                {
+                                    <tr>
+                                        <td>@phase.Order</td>
+                                        <td>@phase.Name</td>
+                                        <td>@phase.PhaseType</td>
+                                        <td>
+                                            @switch (phase.Status)
+                                            {
+                                                case "Planned":
+                                                    <span class="badge bg-secondary">Geplant</span>
+                                                    break;
+                                                case "Active":
+                                                    <span class="badge bg-success">Aktiv</span>
+                                                    break;
+                                                case "Completed":
+                                                    <span class="badge bg-primary">Abgeschlossen</span>
+                                                    break;
+                                                case "Cancelled":
+                                                    <span class="badge bg-danger">Abgesagt</span>
+                                                    break;
+                                            }
+                                        </td>
+                                        <td>@(phase.StartsAt?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
+                                        <td>@(phase.EndsAt?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+            
+            @if (isAdmin)
+            {
+                <div class="mb-3">
+                    <label asp-for="NewFormat" class="form-label">Format ändern</label>
+                    
+                    @if (!Model.CanChangeFormat)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> 
+                            Das Turnierformat kann nicht mehr geändert werden, da das Turnier bereits begonnen hat oder abhängige Daten vorhanden sind.
+                        </div>
+                    }
+                    else
+                    {
+                        <select asp-for="NewFormat" class="form-select">
+                            <option value="">-- Keine Änderung --</option>
+                            @foreach (var format in Model.AvailableFormats)
+                            {
+                                if (format.IsCurrent)
+                                {
+                                    <option value="@((int)format.Format)" disabled>@format.Name (Aktuell)</option>
+                                }
+                                else if (format.IsAvailable)
+                                {
+                                    <option value="@((int)format.Format)">@format.Name - @format.Description</option>
+                                }
+                                else
+                                {
+                                    <option value="@((int)format.Format)" disabled>@format.Name (In Vorbereitung)</option>
+                                }
+                            }
+                        </select>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i> 
+                            Änderungen am Format sind nur möglich, bevor das Turnier begonnen hat.
+                            Bereits erstellte Matches, Check-ins und Ergebnisse werden nicht gelöscht.
+                        </div>
+                        <span asp-validation-for="NewFormat" class="text-danger"></span>
+                    }
+                </div>
+            }
+            
+            <hr class="my-4" />
+            
+            @if (isAdmin)
+            {
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Einstellungen speichern
+                </button>
+            }
+            else
+            {
+                <div class="alert alert-secondary">
+                    <i class="bi bi-lock"></i> Nur Administratoren können Einstellungen speichern.
+                </div>
+            }
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,144 @@
+@{
+    ViewData["Title"] = "Turnierbaum generieren";
+    var approvedTeams = ViewBag.ApprovedTeams as int? ?? 0;
+    var tournamentId = ViewBag.TournamentId as int? ?? 0;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="content-card">
+                <h1 class="mb-4">
+                    <i class="bi bi-diagram-3-fill me-3"></i>
+                    Turnierbaum generieren
+                </h1>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        @TempData["Success"]
+                    </div>
+                }
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        @TempData["Error"]
+                    </div>
+                }
+
+                <div class="info-box mb-4">
+                    <h4>
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        Aktuelle Statistik
+                    </h4>
+                    <p>
+                        <strong>Bestätigte Teams:</strong> @approvedTeams<br>
+                        <strong>Bracket-Größe:</strong> 
+                        @if (approvedTeams <= 2) { <text>2</text> }
+                        else if (approvedTeams <= 4) { <text>4</text> }
+                        else if (approvedTeams <= 8) { <text>8</text> }
+                        else if (approvedTeams <= 16) { <text>16</text> }
+                        else if (approvedTeams <= 32) { <text>32</text> }
+                        else { <text>64</text> }
+                        <br>
+                        @{
+                            var bracketSize = approvedTeams <= 2 ? 2 : approvedTeams <= 4 ? 4 : approvedTeams <= 8 ? 8 : approvedTeams <= 16 ? 16 : approvedTeams <= 32 ? 32 : 64;
+                            var byesNeeded = bracketSize - approvedTeams;
+                        }
+                        <strong>Freilose:</strong> @byesNeeded
+                    </p>
+                </div>
+
+                @if (approvedTeams < 2)
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Mindestens 2 bestätigte Teams erforderlich, um einen Turnierbaum zu erstellen.
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="GenerateBracket" method="post" onsubmit="return confirm('Möchten Sie wirklich einen neuen Turnierbaum generieren?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="tournamentId" value="@tournamentId" />
+
+                        <div class="mb-4">
+                            <h5>Optionen</h5>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="randomSeed" id="randomSeed" value="true">
+                                <label class="form-check-label" for="randomSeed">
+                                    Zufällige Team-Zuordnung (ansonsten alphabetisch nach Teamname)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-lightbulb-fill me-2"></i>
+                            <strong>Hinweis:</strong> Der Turnierbaum wird im Single-Elimination-Format erstellt. 
+                            Teams mit Freilosen erhalten automatisch einen Sieg und werden direkt in die nächste Runde übernommen.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex">
+                            <button type="submit" class="btn btn-primary btn-lg flex-fill">
+                                <i class="bi bi-play-circle-fill me-2"></i>
+                                Turnierbaum generieren
+                            </button>
+                            <a asp-controller="Matches" asp-action="Bracket" class="btn btn-outline-primary btn-lg">
+                                <i class="bi bi-eye-fill me-2"></i>
+                                Bracket ansehen
+                            </a>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="danger-zone">
+                        <h5 class="text-danger">
+                            <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                            Danger Zone
+                        </h5>
+                        <p class="text-muted">Alle Matches löschen und von vorne beginnen.</p>
+                        <form asp-action="DeleteAllMatches" method="post" onsubmit="return confirm('ACHTUNG: Alle Matches werden unwiderruflich gelöscht! Fortfahren?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-trash-fill me-2"></i>
+                                Alle Matches löschen
+                            </button>
+                        </form>
+                    </div>
+                }
+
+                <div class="mt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Zurück zum Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .info-box {
+        background: rgba(67, 97, 238, 0.1);
+        border: 1px solid rgba(67, 97, 238, 0.3);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+    }
+
+    .info-box h4 {
+        color: var(--primary-blue);
+        margin-bottom: 1rem;
+    }
+
+    .danger-zone {
+        background: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+    }
+</style>

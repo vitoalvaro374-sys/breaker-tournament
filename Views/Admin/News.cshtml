@@ -1,0 +1,50 @@
+@model IEnumerable<NewsArticle>
+@{
+    ViewData["Title"] = "News verwalten";
+}
+
+<div class="container py-5">
+    <h1 class="mb-4">News verwalten</h1>
+    <a href="/Admin" class="btn btn-secondary mb-3">← Zurück zum Dashboard</a>
+    <a href="/Admin/CreateNews" class="btn btn-primary mb-3">Neue Nachricht erstellen</a>
+    
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-striped">
+                <thead>
+                    <tr>
+                        <th>Titel</th>
+                        <th>Autor</th>
+                        <th>Datum</th>
+                        <th>Status</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var article in Model)
+                    {
+                        <tr>
+                            <td>@article.Title</td>
+                            <td>@article.Author</td>
+                            <td>@article.PublishedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>
+                                <span class="badge @(article.IsPublished ? "bg-success" : "bg-secondary")">
+                                    @(article.IsPublished ? "Veröffentlicht" : "Entwurf")
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/Admin/EditNews/@article.Id" class="btn btn-sm btn-primary">Bearbeiten</a>
+                                <a href="/Admin/DeleteNews/@article.Id" class="btn btn-sm btn-danger" onclick="return confirm('Nachricht wirklich löschen?')">Löschen</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">Keine News vorhanden.</div>
+    }
+</div>

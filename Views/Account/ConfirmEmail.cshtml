@@ -1,0 +1,70 @@
+@model BreakerTournament.ViewModels.ConfirmEmailViewModel
+@{
+    ViewData["Title"] = "E-Mail bestätigen";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="login-card text-center">
+                @if (Model.Success)
+                {
+                    <div class="mb-4">
+                        <i class="bi bi-check-circle-fill" style="font-size: 4rem; color: var(--lol-gold);"></i>
+                    </div>
+                    
+                    <h2 class="mb-4">E-Mail bestätigt!</h2>
+                    
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        @Model.Message
+                    </div>
+                    
+                    <p class="lead mb-4">
+                        Dein Account <strong>@Model.Email</strong> wurde erfolgreich aktiviert.
+                    </p>
+                    
+                    <p class="text-muted mb-4">
+                        Du kannst dich jetzt anmelden und alle Features nutzen!
+                    </p>
+                    
+                    <a href="/Admin/Login" class="btn btn-primary me-2">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                        Zum Login
+                    </a>
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="bi bi-house-fill me-2"></i>
+                        Zur Startseite
+                    </a>
+                }
+                else
+                {
+                    <div class="mb-4">
+                        <i class="bi bi-x-circle-fill" style="font-size: 4rem; color: #ff6b6b;"></i>
+                    </div>
+                    
+                    <h2 class="mb-4">Bestätigung fehlgeschlagen</h2>
+                    
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        @Model.Message
+                    </div>
+                    
+                    <p class="text-muted mb-4">
+                        Der Bestätigungslink ist möglicherweise abgelaufen oder ungültig.
+                        Bitte versuche dich erneut zu registrieren oder kontaktiere uns.
+                    </p>
+                    
+                    <a href="/Account/Register" class="btn btn-primary me-2">
+                        <i class="bi bi-person-plus-fill me-2"></i>
+                        Neu registrieren
+                    </a>
+                    <a href="/Home/Contact" class="btn btn-outline-secondary">
+                        <i class="bi bi-envelope-fill me-2"></i>
+                        Support kontaktieren
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,166 @@
+@{
+    ViewData["Title"] = "Turnier-Informationen";
+}
+
+<style>
+.info-hero {
+    background: linear-gradient(180deg, #010a13 0%, #0a1428 100%);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.info-hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    letter-spacing: 0.3em;
+    color: #c89b3c;
+    text-shadow: 0 0 40px rgba(200, 155, 60, 0.5);
+    margin-bottom: 0.5rem;
+}
+
+.info-content {
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #010a13 0%, #0f1923 100%);
+}
+
+.info-card {
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(15, 25, 35, 0.95));
+    border: 2px solid rgba(200, 155, 60, 0.25);
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    transition: all 0.3s ease;
+}
+
+.info-card:hover {
+    border-color: #c89b3c;
+    box-shadow: 0 8px 30px rgba(200, 155, 60, 0.3);
+    transform: translateY(-5px);
+}
+
+.info-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: #c89b3c;
+    letter-spacing: 0.15em;
+    margin-bottom: 1.5rem;
+}
+
+.info-card p, .info-card li {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.05rem;
+    color: rgba(240, 230, 210, 0.8);
+    line-height: 1.8;
+}
+
+.info-card ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.info-card li {
+    padding: 0.7rem 0;
+    padding-left: 2rem;
+    position: relative;
+}
+
+.info-card li::before {
+    content: '⚡';
+    position: absolute;
+    left: 0;
+    color: #c89b3c;
+}
+
+.info-btn-group {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 3rem;
+}
+
+.info-btn {
+    padding: 1.2rem 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.15em;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 2px solid #c89b3c;
+}
+
+.info-btn-primary {
+    background: linear-gradient(135deg, #c89b3c, #785a28);
+    color: #0a1428;
+    box-shadow: 0 6px 25px rgba(200, 155, 60, 0.4);
+}
+
+.info-btn-primary:hover {
+    box-shadow: 0 10px 35px rgba(200, 155, 60, 0.6);
+    transform: translateY(-3px);
+}
+
+.info-btn-outline {
+    background: transparent;
+    color: #c89b3c;
+}
+
+.info-btn-outline:hover {
+    background: rgba(200, 155, 60, 0.1);
+    box-shadow: 0 4px 20px rgba(200, 155, 60, 0.3);
+    transform: translateY(-3px);
+}
+</style>
+
+<section class="info-hero">
+    <h1 class="info-hero-title">TURNIER-INFORMATIONEN</h1>
+</section>
+
+<section class="info-content">
+    <div class="container" style="max-width: 1000px;">
+        <div class="info-card">
+            <h2>🏆 ÜBER DAS TURNIER</h2>
+            <p>
+                Das Breaker Tournament ist ein League of Legends Turnier, das die besten Teams zusammenbringt.
+                Kämpft um Ruhm und Ehre im Summoner's Rift!
+            </p>
+        </div>
+
+        <div class="info-card">
+            <h2>⚔️ FORMAT</h2>
+            <ul>
+                <li>Bis zu 16 Teams</li>
+                <li>Single-Elimination Bracket</li>
+                <li>Best of 3 Matches</li>
+                <li>Finale: Best of 5</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h2>📅 ZEITPLAN</h2>
+            <ul>
+                <li><strong style="color: #c89b3c;">Anmeldephase:</strong> Jetzt bis 25.06.2026</li>
+                <li><strong style="color: #c89b3c;">Turnierbeginn:</strong> 01.07.2026</li>
+                <li><strong style="color: #c89b3c;">Finale:</strong> 15.07.2026</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h2>✅ TEILNAHMEBEDINGUNGEN</h2>
+            <ul>
+                <li>Jedes Team benötigt mindestens 5 Spieler (+ Ersatzspieler optional)</li>
+                <li>Alle Spieler müssen einen gültigen League of Legends Account haben</li>
+                <li>Teamkapitäne müssen eine gültige E-Mail-Adresse angeben</li>
+                <li>Discord ist für die Kommunikation erforderlich</li>
+            </ul>
+        </div>
+
+        <div class="info-btn-group">
+            <a href="/Teams/Register" class="info-btn info-btn-primary">Jetzt Team anmelden</a>
+            <a href="/Home/Rules" class="info-btn info-btn-outline">Regeln lesen</a>
+        </div>
+    </div>
+</section>

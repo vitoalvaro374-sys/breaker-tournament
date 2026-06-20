@@ -1,0 +1,184 @@
+@model BreakerTournament.Models.ContactMessage
+@{
+    ViewData["Title"] = "Kontakt";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="page-header mb-4">
+                <h1 class="display-5 text-center mb-3">
+                    <i class="bi bi-envelope-fill me-3"></i>
+                    Kontakt
+                </h1>
+                <p class="lead text-center text-muted">
+                    Hast du Fragen zum Turnier? Wir helfen gerne weiter!
+                </p>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <strong>Nachricht gesendet!</strong>
+                    <p class="mb-0 mt-2">@TempData["Success"]</p>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="content-card">
+                <div class="contact-info mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <i class="bi bi-discord text-primary"></i>
+                                <div>
+                                    <h6>Discord</h6>
+                                    <p class="mb-0">
+                                        <a href="https://discord.gg/59GMyaAekB" target="_blank" rel="noopener" class="text-decoration-none">
+                                            discord.gg/59GMyaAekB
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <i class="bi bi-envelope-at text-primary"></i>
+                                <div>
+                                    <h6>E-Mail</h6>
+                                    <p class="mb-0 text-muted">kontakt@breaker-tournament.de</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h4 class="mb-4">
+                    <i class="bi bi-chat-dots-fill me-2"></i>
+                    Nachricht senden
+                </h4>
+
+                <form method="post" asp-action="Contact">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label">
+                                Name <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Name" class="form-control" placeholder="Dein Name" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label">
+                                E-Mail-Adresse <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Email" class="form-control" type="email" placeholder="deine@email.de" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Subject" class="form-label">
+                            Betreff
+                        </label>
+                        <input asp-for="Subject" class="form-control" placeholder="Worum geht es?" />
+                        <span asp-validation-for="Subject" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Message" class="form-label">
+                            Nachricht <span class="text-danger">*</span>
+                        </label>
+                        <textarea asp-for="Message" class="form-control" rows="6" 
+                                  placeholder="Schreibe deine Nachricht hier..."></textarea>
+                        <span asp-validation-for="Message" class="text-danger"></span>
+                        <div class="form-text">
+                            Maximal 2000 Zeichen
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input asp-for="PrivacyAccepted" class="form-check-input" type="checkbox" />
+                            <label asp-for="PrivacyAccepted" class="form-check-label">
+                                Ich habe die <a asp-action="Privacy" target="_blank">Datenschutzerklärung</a> gelesen und akzeptiere diese. 
+                                Ich bin damit einverstanden, dass meine Daten zur Bearbeitung meiner Anfrage gespeichert werden. 
+                                <span class="text-danger">*</span>
+                            </label>
+                            <span asp-validation-for="PrivacyAccepted" class="text-danger d-block"></span>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <small>
+                            <strong>Hinweis:</strong> Wir antworten in der Regel innerhalb von 24-48 Stunden. 
+                            Bei dringenden Fragen nutze bitte unseren Discord-Server.
+                        </small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="reset" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-2"></i>
+                            Zurücksetzen
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send-fill me-2"></i>
+                            Nachricht senden
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="mt-4 text-center">
+                <p class="text-muted small mb-0">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Deine Daten werden verschlüsselt übertragen und gemäß unserer Datenschutzerklärung verarbeitet.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contact-info {
+        background: rgba(10, 14, 39, 0.5);
+        padding: 1.5rem;
+        border-radius: calc(var(--border-radius) / 2);
+    }
+
+    .info-box {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: rgba(20, 27, 61, 0.5);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: calc(var(--border-radius) / 2);
+        transition: all 0.3s ease;
+    }
+
+    .info-box:hover {
+        border-color: var(--primary-cyan);
+        box-shadow: 0 3px 15px rgba(0, 217, 255, 0.2);
+    }
+
+    .info-box i {
+        font-size: 2rem;
+    }
+
+    .info-box h6 {
+        margin-bottom: 0.25rem;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+</style>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

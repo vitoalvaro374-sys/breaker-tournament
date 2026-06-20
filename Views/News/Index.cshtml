@@ -1,0 +1,325 @@
+@model IEnumerable<BreakerTournament.Models.NewsArticle>
+@{
+    ViewData["Title"] = "News";
+}
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   EPIC NEWS PAGE - CHAMPIONSHIP EDITION
+   ═══════════════════════════════════════════════════════════ */
+
+.news-hero {
+    background: linear-gradient(180deg, #010a13 0%, #0a1428 100%);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.news-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(200, 155, 60, 0.1) 0%, transparent 60%);
+}
+
+.news-hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    letter-spacing: 0.3em;
+    color: #c89b3c;
+    text-shadow: 0 0 40px rgba(200, 155, 60, 0.5);
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.news-hero-subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.2rem;
+    color: rgba(240, 230, 210, 0.7);
+    letter-spacing: 0.08em;
+    position: relative;
+    z-index: 1;
+}
+
+/* News Content */
+.news-content {
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #010a13 0%, #0f1923 100%);
+}
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+    gap: 3rem;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.epic-news-card {
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(15, 25, 35, 0.95));
+    border: 2px solid rgba(200, 155, 60, 0.25);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.epic-news-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #c89b3c, transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.epic-news-card:hover {
+    border-color: #c89b3c;
+    box-shadow: 0 12px 40px rgba(200, 155, 60, 0.3);
+    transform: translateY(-8px);
+}
+
+.epic-news-card:hover::before {
+    opacity: 1;
+}
+
+/* News Image */
+.epic-news-image {
+    width: 100%;
+    height: 280px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+    overflow: hidden;
+}
+
+.epic-news-image::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(180deg, transparent 0%, rgba(10, 20, 40, 0.9) 100%);
+}
+
+.epic-news-placeholder {
+    background: linear-gradient(135deg, rgba(10, 20, 40, 0.6), rgba(15, 25, 35, 0.8));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.epic-news-placeholder-icon {
+    font-size: 5rem;
+    color: rgba(200, 155, 60, 0.2);
+}
+
+/* News Body */
+.epic-news-body {
+    padding: 2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.epic-news-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(200, 155, 60, 0.15);
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.epic-news-date,
+.epic-news-author {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    color: rgba(200, 155, 60, 0.7);
+}
+
+.epic-news-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: #f0e6d2;
+    letter-spacing: 0.12em;
+    margin-bottom: 1.2rem;
+    line-height: 1.2;
+}
+
+.epic-news-excerpt {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    color: rgba(240, 230, 210, 0.75);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    flex: 1;
+}
+
+.epic-news-btn {
+    display: inline-block;
+    padding: 0.9rem 2rem;
+    background: transparent;
+    border: 2px solid #c89b3c;
+    color: #c89b3c;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    border-radius: 8px;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.3s ease;
+    align-self: flex-start;
+}
+
+.epic-news-btn:hover {
+    background: rgba(200, 155, 60, 0.1);
+    box-shadow: 0 4px 20px rgba(200, 155, 60, 0.3);
+    transform: translateX(8px);
+    color: #f0e6d2;
+}
+
+/* Empty State */
+.news-empty {
+    text-align: center;
+    padding: 5rem 2rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.news-empty-icon {
+    font-size: 5rem;
+    color: rgba(200, 155, 60, 0.3);
+    margin-bottom: 2rem;
+}
+
+.news-empty-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: #c89b3c;
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+}
+
+.news-empty-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    color: rgba(240, 230, 210, 0.6);
+    line-height: 1.6;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .news-hero-title {
+        font-size: 2.5rem;
+        letter-spacing: 0.2em;
+    }
+    
+    .news-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .epic-news-image {
+        height: 220px;
+    }
+}
+</style>
+
+<!-- Hero Section -->
+<section class="news-hero">
+    <h1 class="news-hero-title">NEUIGKEITEN</h1>
+    <p class="news-hero-subtitle">Alle aktuellen Informationen rund um das Breaker Tournament 2026</p>
+</section>
+
+<!-- News Content -->
+<section class="news-content">
+    <div class="container">
+        @if (Model.Any())
+        {
+            <div class="news-grid">
+                @foreach (var article in Model)
+                {
+                    <article class="epic-news-card">
+                        <!-- News Image -->
+                        @if (!string.IsNullOrEmpty(article.ImagePath))
+                        {
+                            <div class="epic-news-image" style="background-image: url('@article.ImagePath')"></div>
+                        }
+                        else
+                        {
+                            <div class="epic-news-image epic-news-placeholder">
+                                <div class="epic-news-placeholder-icon">📰</div>
+                            </div>
+                        }
+                        
+                        <!-- News Body -->
+                        <div class="epic-news-body">
+                            <div class="epic-news-meta">
+                                <span class="epic-news-date">
+                                    📅 @article.PublishedAt.ToString("dd. MMMM yyyy")
+                                </span>
+                                <span class="epic-news-author">
+                                    ✍️ @article.Author
+                                </span>
+                            </div>
+
+                            <h2 class="epic-news-title">@article.Title</h2>
+
+                            <p class="epic-news-excerpt">
+                                @if (!string.IsNullOrEmpty(article.Excerpt))
+                                {
+                                    @article.Excerpt
+                                }
+                                else
+                                {
+                                    @(article.Content.Length > 200 ? article.Content.Substring(0, 200) + "..." : article.Content)
+                                }
+                            </p>
+
+                            @if (!string.IsNullOrEmpty(article.Slug))
+                            {
+                                <a asp-action="Details" asp-route-slug="@article.Slug" class="epic-news-btn">
+                                    Weiterlesen →
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="Details" asp-route-id="@article.Id" class="epic-news-btn">
+                                    Weiterlesen →
+                                </a>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="news-empty">
+                <div class="news-empty-icon">📮</div>
+                <h2 class="news-empty-title">NOCH KEINE NEUIGKEITEN</h2>
+                <p class="news-empty-text">
+                    Aktuell gibt es noch keine veröffentlichten News. Schau bald wieder vorbei!
+                </p>
+            </div>
+        }
+    </div>
+</section>

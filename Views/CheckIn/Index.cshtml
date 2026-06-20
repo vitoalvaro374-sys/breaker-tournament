@@ -1,0 +1,134 @@
+@model BreakerTournament.ViewModels.CheckInViewModel
+@{
+    ViewData["Title"] = "Team Check-in";
+    var plainToken = ViewData["PlainToken"] as string;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">
+                        <i class="bi bi-check-circle"></i> Team Check-in
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <h4 class="text-center mb-4">@Model.TeamName</h4>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="info-box p-3 border rounded">
+                                <h6 class="text-muted mb-2">Turnier</h6>
+                                <p class="mb-0 fw-bold">@Model.TournamentName</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-box p-3 border rounded">
+                                <h6 class="text-muted mb-2">Runde</h6>
+                                <p class="mb-0 fw-bold">@Model.Round</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="info-box p-3 border rounded">
+                                <h6 class="text-muted mb-2">Gegner</h6>
+                                <p class="mb-0 fw-bold">@Model.OpponentName</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-box p-3 border rounded">
+                                <h6 class="text-muted mb-2">Match-Zeit</h6>
+                                <p class="mb-0 fw-bold">
+                                    @if (Model.MatchDateTime.HasValue)
+                                    {
+                                        @Model.MatchDateTime.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-warning">Noch nicht festgelegt</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-clock"></i> Check-in-Zeitfenster</h6>
+                        <p class="mb-1">
+                            <strong>Öffnet:</strong> @Model.CheckInOpensAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        </p>
+                        <p class="mb-0">
+                            <strong>Schließt:</strong> @Model.CheckInClosesAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                        </p>
+                    </div>
+
+                    @if (Model.IsAlreadyCheckedIn)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <strong>Ihr Team ist bereits eingecheckt!</strong>
+                            <p class="mb-0">Status: @Model.CurrentCheckInStatus</p>
+                        </div>
+                    }
+                    else if (!Model.IsCheckInOpen)
+                    {
+                        var now = DateTime.UtcNow;
+                        if (now < Model.CheckInOpensAt)
+                        {
+                            <div class="alert alert-warning">
+                                <i class="bi bi-hourglass-split"></i>
+                                <strong>Das Check-in-Zeitfenster ist noch nicht geöffnet.</strong>
+                                <p class="mb-0">Bitte kehren Sie zu einem späteren Zeitpunkt zurück.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-danger">
+                                <i class="bi bi-x-circle-fill"></i>
+                                <strong>Das Check-in-Zeitfenster ist geschlossen.</strong>
+                                <p class="mb-0">Bitte kontaktieren Sie einen Administrator.</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i>
+                            <strong>Check-in ist jetzt möglich!</strong>
+                        </div>
+
+                        <form method="post" action="/check-in/@plainToken" class="text-center">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="bi bi-check-circle"></i> Jetzt einchecken
+                            </button>
+                        </form>
+                    }
+                </div>
+                <div class="card-footer text-muted text-center">
+                    <small>
+                        <i class="bi bi-shield-check"></i>
+                        Dieser Check-in-Link ist sicher und nur für Ihr Team bestimmt.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .info-box {
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        .info-box:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+}

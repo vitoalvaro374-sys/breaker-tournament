@@ -1,0 +1,536 @@
+@model IEnumerable<BreakerTournament.ViewModels.TeamListViewModel>
+@{
+    ViewData["Title"] = "Teams";
+    var isAdmin = ViewBag.IsAdmin as bool? ?? false;
+    var currentSearch = ViewBag.CurrentSearch as string;
+    var currentStatus = ViewBag.CurrentStatus as string;
+}
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   EPIC TEAMS PAGE - CHAMPIONSHIP EDITION
+   ═══════════════════════════════════════════════════════════ */
+
+.teams-hero {
+    background: linear-gradient(180deg, #010a13 0%, #0a1428 100%);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.teams-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(200, 155, 60, 0.1) 0%, transparent 60%);
+}
+
+.teams-hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    letter-spacing: 0.3em;
+    color: #c89b3c;
+    text-shadow: 0 0 40px rgba(200, 155, 60, 0.5);
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.teams-hero-subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.2rem;
+    color: rgba(240, 230, 210, 0.7);
+    letter-spacing: 0.08em;
+    position: relative;
+    z-index: 1;
+}
+
+/* Search Section */
+.teams-search-section {
+    padding: 3rem 2rem;
+    background: linear-gradient(180deg, #0a1428 0%, #010a13 100%);
+}
+
+.teams-search-box {
+    max-width: 900px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(15, 25, 35, 0.95));
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.teams-search-input {
+    background: rgba(15, 25, 35, 0.8);
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    color: #f0e6d2;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.teams-search-input:focus {
+    outline: none;
+    border-color: #c89b3c;
+    box-shadow: 0 0 20px rgba(200, 155, 60, 0.3);
+    background: rgba(15, 25, 35, 0.95);
+}
+
+.teams-search-input::placeholder {
+    color: rgba(240, 230, 210, 0.4);
+}
+
+.teams-search-select {
+    background: rgba(15, 25, 35, 0.8);
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    color: #f0e6d2;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s ease;
+}
+
+.teams-search-select:focus {
+    outline: none;
+    border-color: #c89b3c;
+    box-shadow: 0 0 20px rgba(200, 155, 60, 0.3);
+}
+
+.teams-search-btn {
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, #c89b3c, #785a28);
+    color: #0a1428;
+    border: 2px solid #c89b3c;
+    border-radius: 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(200, 155, 60, 0.4);
+}
+
+.teams-search-btn:hover {
+    box-shadow: 0 6px 25px rgba(200, 155, 60, 0.6);
+    transform: translateY(-2px);
+    border-color: #f0e6d2;
+}
+
+/* Teams Grid */
+.teams-content {
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #010a13 0%, #0f1923 100%);
+}
+
+.teams-count-badge {
+    text-align: center;
+    margin-bottom: 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: #c89b3c;
+    letter-spacing: 0.15em;
+}
+
+.teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 2rem;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.epic-team-card {
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(15, 25, 35, 0.95));
+    border: 2px solid rgba(200, 155, 60, 0.25);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.epic-team-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #c89b3c, transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.epic-team-card:hover {
+    border-color: #c89b3c;
+    box-shadow: 0 12px 40px rgba(200, 155, 60, 0.3);
+    transform: translateY(-8px);
+}
+
+.epic-team-card:hover::before {
+    opacity: 1;
+}
+
+.team-logo-section {
+    height: 220px;
+    background: linear-gradient(135deg, rgba(10, 20, 40, 0.6), rgba(15, 25, 35, 0.8));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 2px solid rgba(200, 155, 60, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.team-logo-section::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(200, 155, 60, 0.05) 0%, transparent 70%);
+}
+
+.team-logo-img {
+    max-width: 70%;
+    max-height: 70%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 20px rgba(200, 155, 60, 0.3));
+    position: relative;
+    z-index: 1;
+}
+
+.team-logo-placeholder {
+    font-size: 6rem;
+    color: rgba(200, 155, 60, 0.3);
+    filter: drop-shadow(0 0 20px rgba(200, 155, 60, 0.2));
+}
+
+.team-info-section {
+    padding: 1.8rem;
+}
+
+.team-header-line {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(200, 155, 60, 0.15);
+}
+
+.team-name-epic {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: #f0e6d2;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.3rem;
+}
+
+.team-tag-epic {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    color: #c89b3c;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+}
+
+.team-details-list {
+    margin-bottom: 1.5rem;
+}
+
+.team-detail-item {
+    display: flex;
+    align-items: center;
+    padding: 0.7rem 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: rgba(240, 230, 210, 0.8);
+}
+
+.team-detail-icon {
+    font-size: 1.2rem;
+    margin-right: 0.8rem;
+    color: #c89b3c;
+}
+
+.team-status-badge {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.team-status-badge.approved {
+    background: rgba(0, 255, 204, 0.15);
+    color: #00ffcc;
+    border: 1px solid rgba(0, 255, 204, 0.3);
+}
+
+.team-status-badge.pending {
+    background: rgba(200, 155, 60, 0.15);
+    color: #c89b3c;
+    border: 1px solid rgba(200, 155, 60, 0.3);
+}
+
+.team-status-badge.rejected {
+    background: rgba(255, 82, 82, 0.15);
+    color: #ff5252;
+    border: 1px solid rgba(255, 82, 82, 0.3);
+}
+
+.team-details-btn {
+    width: 100%;
+    padding: 1rem;
+    background: transparent;
+    border: 2px solid #c89b3c;
+    color: #c89b3c;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.15em;
+    border-radius: 8px;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.team-details-btn:hover {
+    background: rgba(200, 155, 60, 0.1);
+    box-shadow: 0 4px 20px rgba(200, 155, 60, 0.3);
+    color: #f0e6d2;
+}
+
+/* Empty State */
+.teams-empty {
+    text-align: center;
+    padding: 5rem 2rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.teams-empty-icon {
+    font-size: 5rem;
+    color: rgba(200, 155, 60, 0.3);
+    margin-bottom: 2rem;
+}
+
+.teams-empty-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: #c89b3c;
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+}
+
+.teams-empty-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    color: rgba(240, 230, 210, 0.6);
+    line-height: 1.6;
+}
+
+/* CTA Section */
+.teams-cta-section {
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, rgba(10, 20, 40, 0.8), rgba(15, 25, 35, 0.9));
+    margin: 3rem auto;
+    max-width: 800px;
+    border-radius: 16px;
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.teams-cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: #f0e6d2;
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+}
+
+.teams-cta-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    color: rgba(240, 230, 210, 0.7);
+    margin-bottom: 2rem;
+}
+
+.teams-cta-btn {
+    display: inline-block;
+    padding: 1.2rem 3rem;
+    background: linear-gradient(135deg, #c89b3c, #785a28);
+    color: #0a1428;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 2px solid #c89b3c;
+    box-shadow: 0 6px 25px rgba(200, 155, 60, 0.4);
+    transition: all 0.3s ease;
+}
+
+.teams-cta-btn:hover {
+    box-shadow: 0 10px 35px rgba(200, 155, 60, 0.6);
+    transform: translateY(-3px);
+    border-color: #f0e6d2;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .teams-hero-title {
+        font-size: 2.5rem;
+        letter-spacing: 0.2em;
+    }
+    
+    .teams-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<!-- Hero Section -->
+<section class="teams-hero">
+    <h1 class="teams-hero-title">TEILNEHMENDE TEAMS</h1>
+    <p class="teams-hero-subtitle">Die besten League of Legends Teams im Breaker Tournament 2026</p>
+</section>
+
+<!-- Search Section -->
+<section class="teams-search-section">
+    <div class="container">
+        <div class="teams-search-box">
+            <form method="get">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <input type="text" name="search" class="form-control teams-search-input" 
+                               placeholder="🔍 Teamname oder Kürzel suchen..." 
+                               value="@currentSearch" />
+                    </div>
+                    
+                    @if (isAdmin)
+                    {
+                        <div class="col-md-3">
+                            <select name="status" class="form-select teams-search-select">
+                                <option value="">Alle Status</option>
+                                <option value="Pending" selected="@(currentStatus == "Pending")">Ausstehend</option>
+                                <option value="Approved" selected="@(currentStatus == "Approved")">Bestätigt</option>
+                                <option value="Rejected" selected="@(currentStatus == "Rejected")">Abgelehnt</option>
+                            </select>
+                        </div>
+                    }
+                    
+                    <div class="col-md-@(isAdmin ? "3" : "6")">
+                        <button type="submit" class="btn teams-search-btn w-100">
+                            🎯 Filtern
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Teams Content -->
+<section class="teams-content">
+    <div class="container">
+        @if (Model.Any())
+        {
+            <div class="teams-count-badge">
+                ⚔️ @Model.Count() TEAM@(Model.Count() == 1 ? "" : "S") GEFUNDEN ⚔️
+            </div>
+
+            <div class="teams-grid">
+                @foreach (var team in Model)
+                {
+                    <div class="epic-team-card">
+                        <!-- Team Logo -->
+                        <div class="team-logo-section">
+                            @if (!string.IsNullOrEmpty(team.LogoPath))
+                            {
+                                <img src="@team.LogoPath" alt="@team.TeamName Logo" class="team-logo-img" />
+                            }
+                            else
+                            {
+                                <div class="team-logo-placeholder">🛡️</div>
+                            }
+                        </div>
+                        
+                        <!-- Team Info -->
+                        <div class="team-info-section">
+                            <div class="team-header-line">
+                                <div class="team-name-epic">@team.TeamName</div>
+                                <div class="team-tag-epic">[@team.Tag]</div>
+                            </div>
+                            
+                            <div class="team-details-list">
+                                <div class="team-detail-item">
+                                    <span class="team-detail-icon">👑</span>
+                                    <span>@team.CaptainName</span>
+                                </div>
+                                <div class="team-detail-item">
+                                    <span class="team-detail-icon">👥</span>
+                                    <span>@team.PlayerCount Spieler</span>
+                                </div>
+                                
+                                @if (isAdmin)
+                                {
+                                    <div class="team-detail-item">
+                                        <span class="team-status-badge @(team.StatusDisplay.ToLower())">
+                                            @team.StatusDisplay
+                                        </span>
+                                    </div>
+                                }
+                            </div>
+                            
+                            <a asp-action="Details" asp-route-id="@team.Id" class="team-details-btn">
+                                👁️ Details anzeigen
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="teams-empty">
+                <div class="teams-empty-icon">🏆</div>
+                <h2 class="teams-empty-title">KEINE TEAMS GEFUNDEN</h2>
+                <p class="teams-empty-text">
+                    @if (!string.IsNullOrEmpty(currentSearch))
+                    {
+                        <text>Keine Teams gefunden, die "<strong>@currentSearch</strong>" entsprechen.</text>
+                    }
+                    else
+                    {
+                        <text>Noch keine Teams registriert. Sei der Erste und melde dein Team an!</text>
+                    }
+                </p>
+            </div>
+        }
+
+        <!-- CTA Anmeldung -->
+        @if (!Model.Any() || Model.Count() < 16)
+        {
+            <div class="teams-cta-section">
+                <h3 class="teams-cta-title">MELDE DEIN TEAM AN!</h3>
+                <p class="teams-cta-text">
+                    Werde Teil des Breaker Tournament 2026 und kämpfe um den Sieg.
+                </p>
+                <a asp-action="Register" class="teams-cta-btn">
+                    ⚡ TEAM REGISTRIEREN
+                </a>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,73 @@
+<!-- Spieler-Suche Widget -->
+<div class="player-search-widget mb-5" style="background: linear-gradient(135deg, #1e3a5f 0%, #2a5298 100%); border-radius: 16px; padding: 2.5rem; box-shadow: 0 8px 32px rgba(0,0,0,0.4); position: relative; overflow: hidden;">
+    <!-- Hintergrund-Dekoration -->
+    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(200,155,60,0.1); border-radius: 50%; filter: blur(80px);"></div>
+    <div style="position: absolute; bottom: -50px; left: -50px; width: 200px; height: 200px; background: rgba(83,131,232,0.1); border-radius: 50%; filter: blur(80px);"></div>
+    
+    <div class="row align-items-center position-relative">
+        <div class="col-md-4 text-center mb-3 mb-md-0">
+            <div class="search-icon" style="font-size: 4rem; color: #c89b3c;">
+                <i class="bi bi-search"></i>
+            </div>
+            <h4 style="color: #fff; font-weight: 700; margin-top: 1rem;">Spieler-Profil</h4>
+            <p style="color: rgba(255,255,255,0.7); margin-bottom: 0;">Finde detaillierte Stats & Match History</p>
+        </div>
+        
+        <div class="col-md-8">
+            <form action="/profile/search" method="post">
+                @Html.AntiForgeryToken()
+                <div class="input-group input-group-lg">
+                    <input type="text" 
+                           name="riotId" 
+                           class="form-control" 
+                           placeholder="Riot ID eingeben (z.B. Faker#KR1)" 
+                           style="background: rgba(255,255,255,0.1); border: 2px solid rgba(200,155,60,0.3); color: #fff; font-size: 1.25rem; padding: 1rem 1.5rem; border-radius: 12px 0 0 12px; backdrop-filter: blur(10px);"
+                           required>
+                    <button class="btn btn-warning" 
+                            type="submit" 
+                            style="border-radius: 0 12px 12px 0; padding: 1rem 2.5rem; font-weight: 700; font-size: 1.1rem; border: 2px solid #c89b3c; border-left: none; box-shadow: 0 4px 12px rgba(200,155,60,0.3);">
+                        <i class="bi bi-search me-2"></i>
+                        Profil suchen
+                    </button>
+                </div>
+                <div class="form-text mt-2" style="color: rgba(255,255,255,0.6); font-size: 0.9rem;">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Suche nach Spielern mit ihrer Riot ID (Name + #Tag)
+                </div>
+            </form>
+            
+            <!-- Schnelllinks für verknüpfte Spieler -->
+            <div class="quick-links mt-3">
+                <small style="color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; font-size: 0.75rem;">Beispiel:</small>
+                <a href="/profile/Faker/KR1" class="badge bg-dark text-warning ms-2" style="text-decoration: none; padding: 0.5rem 1rem; font-size: 0.9rem; border: 1px solid rgba(200,155,60,0.3);">
+                    <i class="bi bi-star-fill me-1"></i>
+                    Faker#KR1
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.player-search-widget input::placeholder {
+    color: rgba(255,255,255,0.4);
+}
+
+.player-search-widget input:focus {
+    background: rgba(255,255,255,0.15);
+    border-color: #c89b3c;
+    box-shadow: 0 0 0 0.2rem rgba(200,155,60,0.25);
+    color: #fff;
+}
+
+.player-search-widget .btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(200,155,60,0.5);
+}
+
+.quick-links a:hover {
+    background: rgba(200,155,60,0.2) !important;
+    transform: translateX(3px);
+    transition: all 0.2s;
+}
+</style>

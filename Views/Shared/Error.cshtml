@@ -1,0 +1,65 @@
+@using BreakerTournament.ViewModels
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Fehler";
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto text-center">
+            <div class="content-card">
+                <div class="error-icon mb-4">
+                    <i class="bi bi-exclamation-triangle-fill" style="font-size: 5rem; color: #dc3545;"></i>
+                </div>
+
+                <h1 class="display-4 mb-3">Oops! Ein Fehler ist aufgetreten</h1>
+                
+                @if (Model?.ShowRequestId ?? false)
+                {
+                    <p class="text-muted mb-4">
+                        <strong>Request ID:</strong> <code>@Model.RequestId</code>
+                    </p>
+                }
+                
+                <p class="lead mb-4">
+                    Entschuldigung, beim Verarbeiten Ihrer Anfrage ist ein unerwarteter Fehler aufgetreten.
+                </p>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    Bitte versuchen Sie es erneut. Falls das Problem weiterhin besteht, kontaktieren Sie uns.
+                </div>
+
+                <div class="mt-4 d-flex flex-wrap gap-3 justify-content-center">
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Zurück
+                    </a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                        <i class="bi bi-house-fill me-2"></i>
+                        Zur Startseite
+                    </a>
+                    <a asp-controller="Home" asp-action="Contact" class="btn btn-outline-primary">
+                        <i class="bi bi-envelope-fill me-2"></i>
+                        Kontakt
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .error-icon {
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+    }
+</style>

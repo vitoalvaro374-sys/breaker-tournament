@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Zugriff verweigert";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="content-card text-center">
+                <div class="mb-4">
+                    <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 4rem;"></i>
+                </div>
+
+                <h1 class="display-5 mb-3">Zugriff verweigert</h1>
+                
+                <p class="lead text-muted mb-4">
+                    Sie haben keine Berechtigung, auf diese Seite zuzugreifen.
+                </p>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    Diese Seite ist nur für autorisierte Administratoren oder Moderatoren zugänglich.
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-center mt-4">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="/Admin" class="btn btn-primary">
+                            <i class="bi bi-house-door-fill me-2"></i>
+                            Zum Admin-Dashboard
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/Admin/Login" class="btn btn-primary">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>
+                            Anmelden
+                        </a>
+                    }
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Zur Startseite
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

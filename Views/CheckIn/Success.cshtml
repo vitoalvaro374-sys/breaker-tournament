@@ -1,0 +1,110 @@
+@{
+    ViewData["Title"] = "Check-in erfolgreich";
+    var teamName = ViewData["TeamName"] as string ?? "Ihr Team";
+    var status = ViewData["Status"] as string ?? "CheckedIn";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow text-center">
+                <div class="card-body p-5">
+                    <div class="success-icon mb-4">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                    </div>
+                    
+                    <h2 class="text-success mb-3">Check-in erfolgreich!</h2>
+                    
+                    <p class="lead mb-4">
+                        <strong>@teamName</strong> wurde erfolgreich eingecheckt.
+                    </p>
+
+                    @if (status == "Late")
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Verspäteter Check-in</strong>
+                            <p class="mb-0">Das Match hat bereits begonnen. Bitte begeben Sie sich umgehend zum Match.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <p class="mb-0">
+                                Ihr Team ist bereit. Bitte warten Sie auf den Match-Start.
+                            </p>
+                        </div>
+                    }
+
+                    <div class="mt-4">
+                        <p class="text-muted">
+                            <i class="bi bi-clock"></i>
+                            Check-in Zeit: @DateTime.UtcNow.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")
+                        </p>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="next-steps">
+                        <h5 class="mb-3">Nächste Schritte</h5>
+                        <ul class="list-unstyled text-start">
+                            <li class="mb-2">
+                                <i class="bi bi-1-circle-fill text-primary"></i>
+                                Stellen Sie sicher, dass alle Teammitglieder bereit sind
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-2-circle-fill text-primary"></i>
+                                Prüfen Sie Ihre Ausrüstung und Verbindung
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-3-circle-fill text-primary"></i>
+                                Warten Sie auf weitere Anweisungen vom Tournament-Staff
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <p class="text-muted">
+                    <small>
+                        Sie können dieses Fenster jetzt schließen.
+                    </small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .success-icon {
+            animation: scaleIn 0.5s ease-out;
+        }
+        
+        @@keyframes scaleIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .next-steps li {
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .next-steps li:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+    </style>
+}

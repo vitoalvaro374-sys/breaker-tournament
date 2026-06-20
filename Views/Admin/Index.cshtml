@@ -1,0 +1,108 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container py-5">
+    <h1 class="mb-4">Admin Dashboard</h1>
+    
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="admin-stat-card">
+                <h3>@Model.TotalTeams</h3>
+                <p>Teams insgesamt</p>
+                <small>@Model.ApprovedTeams genehmigt, @Model.PendingTeams ausstehend</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="admin-stat-card">
+                <h3>@Model.TotalMatches</h3>
+                <p>Matches insgesamt</p>
+                <small>@Model.CompletedMatches abgeschlossen</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="admin-stat-card">
+                <h3>@Model.UnreadMessages</h3>
+                <p>Ungelesene Nachrichten</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row g-3">
+        <div class="col-md-6">
+            <a href="/Admin/Teams" class="admin-menu-card">
+                <h4>🏆 Teams verwalten</h4>
+                <p>Teams genehmigen, ablehnen oder löschen</p>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="/Admin/Matches" class="admin-menu-card">
+                <h4>🎮 Matches verwalten</h4>
+                <p>Spiele erstellen und Ergebnisse eintragen</p>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a asp-action="CheckIns" class="admin-menu-card">
+                <h4>✅ Check-in Verwaltung</h4>
+                <p>Match Check-ins überwachen und verwalten</p>
+            </a>
+        </div>
+        @if (User.IsInRole("Administrator"))
+        {
+            <div class="col-md-6">
+                <a asp-action="GenerateBracket" class="admin-menu-card admin-only">
+                    <h4>📊 Turnierbaum generieren</h4>
+                    <p>Single-Elimination-Bracket erstellen</p>
+                    <span class="badge bg-danger position-absolute top-0 end-0 m-3">Admin</span>
+                </a>
+            </div>
+        }
+        <div class="col-md-6">
+            <a href="/Admin/News" class="admin-menu-card">
+                <h4>📰 News verwalten</h4>
+                <p>Neuigkeiten erstellen und bearbeiten</p>
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="/Admin/Messages" class="admin-menu-card">
+                <h4>✉️ Nachrichten</h4>
+                <p>Kontaktanfragen ansehen</p>
+            </a>
+        </div>
+        @if (User.IsInRole("Administrator"))
+        {
+            <div class="col-md-6">
+                <a href="/Admin/TournamentSettings" class="admin-menu-card admin-only">
+                    <h4>⚙️ Turniereinstellungen</h4>
+                    <p>Turnier konfigurieren</p>
+                    <span class="badge bg-danger position-absolute top-0 end-0 m-3">Admin</span>
+                </a>
+            </div>
+        }
+        <div class="col-md-6">
+            <form asp-action="Logout" method="post" style="width: 100%; height: 100%;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="admin-menu-card border-0 w-100" style="background: transparent;">
+                    <h4>🚪 Abmelden</h4>
+                    <p>Admin-Bereich verlassen</p>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-menu-card {
+        position: relative;
+    }
+
+    .admin-menu-card.admin-only {
+        border-color: rgba(220, 53, 69, 0.3);
+    }
+
+    .admin-menu-card.admin-only:hover {
+        border-color: #dc3545;
+        box-shadow: 0 5px 20px rgba(220, 53, 69, 0.3);
+    }
+</style>

@@ -1,0 +1,224 @@
+@{
+    ViewData["Title"] = "Turnierregeln";
+}
+
+<style>
+.rules-hero {
+    background: linear-gradient(180deg, #010a13 0%, #0a1428 100%);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.rules-hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    letter-spacing: 0.3em;
+    color: #c89b3c;
+    text-shadow: 0 0 40px rgba(200, 155, 60, 0.5);
+    margin-bottom: 0.5rem;
+}
+
+.rules-hero-subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    color: rgba(240, 230, 210, 0.7);
+    letter-spacing: 0.08em;
+}
+
+.rules-content {
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #010a13 0%, #0f1923 100%);
+}
+
+.rules-card {
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(15, 25, 35, 0.95));
+    border: 2px solid rgba(200, 155, 60, 0.25);
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    transition: all 0.3s ease;
+}
+
+.rules-card:hover {
+    border-color: #c89b3c;
+    box-shadow: 0 8px 30px rgba(200, 155, 60, 0.3);
+}
+
+.rules-card h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: #c89b3c;
+    letter-spacing: 0.15em;
+    margin-bottom: 1.5rem;
+}
+
+.rules-card p, .rules-card li {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.05rem;
+    color: rgba(240, 230, 210, 0.8);
+    line-height: 1.8;
+}
+
+.rules-card ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.rules-card li {
+    padding: 0.7rem 0;
+    padding-left: 2rem;
+    position: relative;
+}
+
+.rules-card li::before {
+    content: '⚡';
+    position: absolute;
+    left: 0;
+    color: #c89b3c;
+}
+
+.rules-alert {
+    background: rgba(200, 155, 60, 0.1);
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+}
+
+.rules-alert strong {
+    color: #c89b3c;
+}
+</style>
+
+<section class="rules-hero">
+    <h1 class="rules-hero-title">TURNIERREGELN</h1>
+    <p class="rules-hero-subtitle">Breaker Tournament 2026 - Offizielle Regeln und Teilnahmebedingungen</p>
+</section>
+
+<section class="rules-content">
+    <div class="container" style="max-width: 1100px;">
+        <!-- 1. Teilnahmebedingungen -->
+        <div class="rules-card">
+            <h2>✅ 1. TEILNAHMEBEDINGUNGEN</h2>
+            <ul>
+                <li>Alle Teilnehmer müssen zum Zeitpunkt der Anmeldung mindestens 16 Jahre alt sein</li>
+                <li>Jeder Spieler darf nur für ein Team am Turnier teilnehmen</li>
+                <li>Die Anmeldung ist verbindlich - nach Bestätigung kann das Team nicht mehr zurückgezogen werden</li>
+                <li>Alle Spieler benötigen einen gültigen League of Legends Account auf dem EUW-Server</li>
+                <li>Accounts müssen mindestens Level 30 erreicht haben</li>
+                <li>Mit der Anmeldung akzeptieren alle Teilnehmer diese Turnierregeln vollständig</li>
+            </ul>
+        </div>
+
+        <!-- 2. Teamgröße -->
+        <div class="rules-card">
+            <h2>👥 2. TEAMGRÖSSE UND ROSTER</h2>
+            <div class="rules-alert">
+                <strong>Roster-Zusammensetzung:</strong><br>
+                • <strong>5 Hauptspieler</strong> (Pflichtfeld bei Anmeldung)<br>
+                • <strong>Bis zu 2 Ersatzspieler</strong> (Optional)
+            </div>
+            <ul>
+                <li>Ein Team muss mindestens 5 Spieler haben</li>
+                <li>Maximal 7 Spieler (5 Hauptspieler + 2 Ersatzspieler) dürfen im Roster stehen</li>
+                <li>Alle Spieler müssen bei der Anmeldung mit ihrem vollständigen Riot-ID angegeben werden</li>
+                <li>Änderungen am Roster sind nach Anmeldeschluss nicht mehr möglich</li>
+                <li>Bei Verletzung dieser Regel erfolgt die sofortige Disqualifikation</li>
+            </ul>
+        </div>
+
+        <!-- 3. Ersatzspieler -->
+        <div class="rules-card">
+            <h2>🔄 3. ERSATZSPIELER</h2>
+            <ul>
+                <li>Ersatzspieler dürfen während des Turniers zwischen den Matches eingewechselt werden</li>
+                <li>Ein Wechsel während eines laufenden Matches ist nicht erlaubt</li>
+                <li>Nur Spieler, die im offiziellen Roster eingetragen sind, dürfen spielen</li>
+                <li>Der Einsatz nicht registrierter Spieler führt zur sofortigen Disqualifikation</li>
+                <li>Ersatzspieler müssen mindestens 10 Minuten vor Match-Beginn der Turnierleitung gemeldet werden</li>
+            </ul>
+        </div>
+
+        <!-- 4. Spielmodus -->
+        <div class="rules-card">
+            <h2>🎮 4. SPIELMODUS UND MATCH-FORMAT</h2>
+            <div class="rules-alert">
+                <strong>⚠️ Wichtig:</strong> Alle Matches werden im Tournament Draft Modus gespielt
+            </div>
+            <ul>
+                <li><strong style="color: #c89b3c;">Modus:</strong> Tournament Draft (alle Champions verfügbar)</li>
+                <li><strong style="color: #c89b3c;">Map:</strong> Summoner's Rift (5v5)</li>
+                <li><strong style="color: #c89b3c;">Format:</strong> Vorrunden Bo1, Viertelfinale Bo3, Halbfinale & Finale Bo5</li>
+                <li><strong style="color: #c89b3c;">Side-Selection:</strong> Höher gesetztes Team wählt Seite für Game 1</li>
+                <li><strong style="color: #c89b3c;">Champion-Verfügbarkeit:</strong> Alle Champions (außer neue innerhalb 2 Wochen vor Start)</li>
+                <li><strong style="color: #c89b3c;">Patches:</strong> Aktueller Live-Patch zum Turnierbeginn</li>
+            </ul>
+        </div>
+
+        <!-- 5. Fair Play -->
+        <div class="rules-card">
+            <h2>💚 5. FAIR PLAY UND VERHALTEN</h2>
+            <div class="rules-alert">
+                <strong>⚡ Fair Play ist Pflicht!</strong> Respektvoller Umgang wird erwartet
+            </div>
+            <ul>
+                <li>Respektvoller Umgang mit allen Teilnehmern und der Turnierleitung ist Pflicht</li>
+                <li>Beleidigungen, Hassrede und toxisches Verhalten führen zur sofortigen Disqualifikation</li>
+                <li>Der Verhaltenskodex von Riot Games gilt während des gesamten Turniers</li>
+                <li>Screenshots können als Beweismittel herangezogen werden</li>
+                <li>Alle Entscheidungen der Turnierleitung sind final</li>
+            </ul>
+        </div>
+
+        <!-- 6. Pünktlichkeit -->
+        <div class="rules-card">
+            <h2>⏰ 6. PÜNKTLICHKEIT</h2>
+            <ul>
+                <li>Teams müssen 15 Minuten vor Match-Beginn im Discord-Channel sein</li>
+                <li>Verspätungen 0-5 Min: Verwarnung | 5-10 Min: Default Loss | Über 10 Min: Disqualifikation</li>
+                <li>Bei technischen Problemen sofort die Turnierleitung informieren</li>
+            </ul>
+        </div>
+
+        <!-- 7. Technische Probleme -->
+        <div class="rules-card">
+            <h2>📡 7. TECHNISCHE PROBLEME</h2>
+            <ul>
+                <li>Jeder Spieler ist für seine stabile Internetverbindung verantwortlich</li>
+                <li>Disconnects vor Minute 3: Match-Restart möglich (einmal pro Team)</li>
+                <li>Disconnects nach Minute 3: Maximal 10 Minuten Pause, dann wird weitergespielt</li>
+                <li>Maximale Pause-Zeit pro Match: 15 Minuten gesamt</li>
+            </ul>
+        </div>
+
+        <!-- 8. Disqualifikation -->
+        <div class="rules-card">
+            <h2>❌ 8. DISQUALIFIKATION</h2>
+            <div class="rules-alert" style="border-color: #ff5252;">
+                <strong style="color: #ff5252;">Sofortige Disqualifikation bei:</strong>
+            </div>
+            <ul>
+                <li>Cheating jeglicher Art (Skripte, Hacks, Map-Hacks)</li>
+                <li>Bug-Exploiting (bewusstes Ausnutzen von Spielfehlern)</li>
+                <li>Account-Sharing (andere Personen spielen auf registriertem Account)</li>
+                <li>Stream-Sniping, DDoS-Attacken, Match-Fixing</li>
+                <li>Roster-Verstöße (nicht registrierte Spieler einsetzen)</li>
+            </ul>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="rules-card" style="border-color: rgba(157, 78, 221, 0.4);">
+            <h2>ℹ️ DISCLAIMER</h2>
+            <p style="margin-bottom: 1rem;">
+                Das Breaker Tournament 2026 ist ein inoffizielles, von Fans organisiertes Turnier 
+                und steht in keiner Verbindung zu Riot Games, Inc.
+            </p>
+            <p>
+                League of Legends und alle damit verbundenen Marken sind Eigentum von Riot Games, Inc. 
+                Das Turnier wird gemäß den Legal Jibber Jabber von Riot Games durchgeführt und verfolgt keine kommerziellen Interessen.
+            </p>
+        </div>
+    </div>
+</section>

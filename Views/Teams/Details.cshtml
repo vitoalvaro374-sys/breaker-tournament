@@ -1,0 +1,561 @@
+@model BreakerTournament.ViewModels.TeamDetailsViewModel
+@{
+    ViewData["Title"] = Model.TeamName;
+}
+
+<div class="container py-5">
+    <!-- Zurück-Button -->
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <a asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-2"></i>
+            Zurück zur Übersicht
+        </a>
+        
+        @if (User.IsInRole("Administrator"))
+        {
+            <form asp-action="UpdateRiotData" asp-route-id="@Model.Id" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-warning">
+                    <i class="bi bi-arrow-repeat me-2"></i>
+                    Riot-Daten aktualisieren
+                </button>
+            </form>
+        }
+    </div>
+
+    <div class="row">
+        <!-- Team-Header -->
+        <div class="col-12 mb-4">
+            <div class="team-detail-header">
+                <div class="row align-items-center">
+                    <div class="col-md-3 text-center mb-3 mb-md-0">
+                        @if (!string.IsNullOrEmpty(Model.LogoPath))
+                        {
+                            <img src="@Model.LogoPath" alt="@Model.TeamName Logo" class="team-detail-logo" />
+                        }
+                        else
+                        {
+                            <div class="team-detail-logo-placeholder">
+                                <i class="bi bi-shield-shaded"></i>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-md-9">
+                        <h1 class="display-4 mb-2">@Model.TeamName</h1>
+                        <h3 class="text-muted mb-3">[@Model.Tag]</h3>
+                        
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <p class="lead">@Model.Description</p>
+                        }
+                        
+                        <div class="team-meta">
+                            <div class="meta-item">
+                                <i class="bi bi-person-badge-fill me-2"></i>
+                                <strong>Captain:</strong> @Model.CaptainName
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.CaptainDiscord))
+                            {
+                                <div class="meta-item">
+                                    <i class="bi bi-discord me-2"></i>
+                                    <strong>Discord:</strong> @Model.CaptainDiscord
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiken -->
+        <div class="col-12 mb-4">
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-value">@Model.TotalMatches</div>
+                        <div class="stat-label">Spiele</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card stat-win">
+                        <div class="stat-value">@Model.Wins</div>
+                        <div class="stat-label">Siege</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card stat-loss">
+                        <div class="stat-value">@Model.Losses</div>
+                        <div class="stat-label">Niederlagen</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-value">
+                            @if (Model.TotalMatches > 0)
+                            {
+                                @Math.Round((double)Model.Wins / Model.TotalMatches * 100, 1)<text>%</text>
+                            }
+                            else
+                            {
+                                <text>-</text>
+                            }
+                        </div>
+                        <div class="stat-label">Winrate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hauptspieler -->
+        <div class="col-lg-7 mb-4">
+            <div class="content-card">
+                <h3 class="section-title mb-4">
+                    <i class="bi bi-people-fill me-2"></i>
+                    Hauptaufstellung
+                </h3>
+                
+                <div class="roster-grid">
+                    @foreach (var player in Model.MainPlayers.OrderBy(p => (int)Enum.Parse(typeof(BreakerTournament.Models.PlayerPosition), p.Position)))
+                    {
+                        <div class="player-item">
+                            <div class="player-position">@player.Position</div>
+                            <div class="player-info">
+                                <div class="player-name">@player.DisplayName</div>
+                                <div class="player-riot-id">@player.RiotId</div>
+                                @await Html.PartialAsync("_RankBadge", player)
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.Substitutes.Any())
+                {
+                    <h4 class="section-subtitle mt-4 mb-3">
+                        <i class="bi bi-shield-fill-plus me-2"></i>
+                        Ersatzspieler
+                    </h4>
+                    
+                    <div class="substitutes-list">
+                        @foreach (var player in Model.Substitutes)
+                        {
+                            <div class="player-item substitute">
+                                <div class="player-position">@player.Position</div>
+                                <div class="player-info">
+                                    <div class="player-name">@player.DisplayName</div>
+                                    <div class="player-riot-id">@player.RiotId</div>
+                                    @await Html.PartialAsync("_RankBadge", player)
+                                </div>
+                                <span class="substitute-badge">SUB</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Matches -->
+        <div class="col-lg-5 mb-4">
+            <!-- Nächstes Match -->
+            @if (Model.NextMatch != null)
+            {
+                <div class="content-card mb-4">
+                    <h3 class="section-title mb-3">
+                        <i class="bi bi-calendar-event-fill me-2"></i>
+                        Nächstes Match
+                    </h3>
+                    
+                    <div class="next-match-card">
+                        <div class="match-round">@Model.NextMatch.Round</div>
+                        <div class="match-teams">
+                            <div class="match-team @(Model.NextMatch.IsHomeTeam ? "home" : "")">
+                                @Model.NextMatch.Team1Name
+                            </div>
+                            <div class="match-vs">VS</div>
+                            <div class="match-team @(!Model.NextMatch.IsHomeTeam ? "home" : "")">
+                                @Model.NextMatch.Team2Name
+                            </div>
+                        </div>
+                        <div class="match-time">
+                            <i class="bi bi-clock-fill me-2"></i>
+                            @Model.NextMatch.ScheduledTime?.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Letzte Spiele -->
+            @if (Model.RecentMatches.Any())
+            {
+                <div class="content-card">
+                    <h3 class="section-title mb-3">
+                        <i class="bi bi-trophy-fill me-2"></i>
+                        Letzte Spiele
+                    </h3>
+                    
+                    <div class="matches-list">
+                        @foreach (var match in Model.RecentMatches)
+                        {
+                            var isWin = (match.IsHomeTeam && match.Team1Score > match.Team2Score) || 
+                                       (!match.IsHomeTeam && match.Team2Score > match.Team1Score);
+                            
+                            <div class="match-item @(isWin ? "win" : "loss")">
+                                <div class="match-result">
+                                    @if (isWin)
+                                    {
+                                        <span class="result-badge win">W</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="result-badge loss">L</span>
+                                    }
+                                </div>
+                                <div class="match-details">
+                                    <div class="match-opponent">
+                                        vs @(match.IsHomeTeam ? match.Team2Name : match.Team1Name)
+                                    </div>
+                                    <div class="match-score">
+                                        @match.Team1Score : @match.Team2Score
+                                    </div>
+                                </div>
+                                <div class="match-date">
+                                    @match.ScheduledTime?.ToString("dd.MM")
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="content-card">
+                    <h3 class="section-title mb-3">
+                        <i class="bi bi-trophy-fill me-2"></i>
+                        Spiele
+                    </h3>
+                    <p class="text-muted text-center py-3">
+                        Noch keine Spiele absolviert.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .team-detail-header {
+        background: rgba(20, 27, 61, 0.8);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+    }
+
+    .team-detail-logo {
+        width: 100%;
+        max-width: 200px;
+        height: auto;
+        border-radius: var(--border-radius);
+        border: 2px solid rgba(0, 217, 255, 0.3);
+    }
+
+    .team-detail-logo-placeholder {
+        width: 200px;
+        height: 200px;
+        background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(157, 78, 221, 0.1));
+        border-radius: var(--border-radius);
+        border: 2px solid rgba(0, 217, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        color: rgba(0, 217, 255, 0.3);
+        margin: 0 auto;
+    }
+
+    .team-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+
+    .meta-item {
+        color: var(--text-light);
+        font-size: 1rem;
+    }
+
+    .meta-item i {
+        color: var(--primary-cyan);
+    }
+
+    .stat-card {
+        background: rgba(20, 27, 61, 0.8);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        border-color: var(--primary-cyan);
+        box-shadow: 0 5px 20px rgba(0, 217, 255, 0.2);
+    }
+
+    .stat-card.stat-win {
+        border-color: rgba(0, 255, 136, 0.3);
+    }
+
+    .stat-card.stat-win:hover {
+        border-color: #00ff88;
+        box-shadow: 0 5px 20px rgba(0, 255, 136, 0.2);
+    }
+
+    .stat-card.stat-loss {
+        border-color: rgba(255, 107, 107, 0.3);
+    }
+
+    .stat-card.stat-loss:hover {
+        border-color: #ff6b6b;
+        box-shadow: 0 5px 20px rgba(255, 107, 107, 0.2);
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-cyan);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-win .stat-value {
+        color: #00ff88;
+    }
+
+    .stat-loss .stat-value {
+        color: #ff6b6b;
+    }
+
+    .stat-label {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .section-title {
+        color: var(--primary-cyan);
+        font-size: 1.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+    .section-subtitle {
+        color: var(--primary-violet);
+        font-size: 1.25rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+    .roster-grid {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .player-item {
+        background: rgba(10, 14, 39, 0.8);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: var(--border-radius);
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .player-item:hover {
+        border-color: var(--primary-cyan);
+        box-shadow: 0 5px 15px rgba(0, 217, 255, 0.2);
+    }
+
+    .player-item.substitute {
+        border-color: rgba(157, 78, 221, 0.3);
+        opacity: 0.8;
+    }
+
+    .player-item.substitute:hover {
+        border-color: var(--primary-violet);
+        box-shadow: 0 5px 15px rgba(157, 78, 221, 0.2);
+        opacity: 1;
+    }
+
+    .player-position {
+        background: linear-gradient(135deg, var(--primary-cyan), var(--primary-violet));
+        color: white;
+        font-weight: 700;
+        padding: 0.5rem 1rem;
+        border-radius: calc(var(--border-radius) / 2);
+        min-width: 80px;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+
+    .player-info {
+        flex: 1;
+    }
+
+    .player-name {
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .player-riot-id {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        font-family: 'Courier New', monospace;
+    }
+
+    .substitute-badge {
+        background: var(--primary-violet);
+        color: white;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+    }
+
+    .next-match-card {
+        background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(157, 78, 221, 0.1));
+        border: 2px solid rgba(0, 217, 255, 0.3);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        text-align: center;
+    }
+
+    .match-round {
+        color: var(--primary-violet);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        margin-bottom: 1rem;
+    }
+
+    .match-teams {
+        margin-bottom: 1rem;
+    }
+
+    .match-team {
+        color: var(--text-light);
+        font-size: 1.1rem;
+        margin: 0.5rem 0;
+    }
+
+    .match-team.home {
+        color: var(--primary-cyan);
+        font-weight: 700;
+    }
+
+    .match-vs {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin: 0.5rem 0;
+    }
+
+    .match-time {
+        color: var(--text-light);
+        font-size: 0.95rem;
+    }
+
+    .match-time i {
+        color: var(--primary-cyan);
+    }
+
+    .matches-list {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .match-item {
+        background: rgba(10, 14, 39, 0.8);
+        border-left: 4px solid;
+        border-radius: calc(var(--border-radius) / 2);
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .match-item.win {
+        border-left-color: #00ff88;
+    }
+
+    .match-item.loss {
+        border-left-color: #ff6b6b;
+    }
+
+    .result-badge {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .result-badge.win {
+        background: #00ff88;
+        color: #0a0e27;
+    }
+
+    .result-badge.loss {
+        background: #ff6b6b;
+        color: white;
+    }
+
+    .match-details {
+        flex: 1;
+    }
+
+    .match-opponent {
+        color: var(--text-primary);
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .match-score {
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    .match-date {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+    @@media (max-width: 768px) {
+        .team-detail-logo,
+        .team-detail-logo-placeholder {
+            width: 150px;
+            height: 150px;
+        }
+
+        .team-detail-logo-placeholder {
+            font-size: 3rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+        }
+
+        .player-position {
+            min-width: 60px;
+            font-size: 0.8rem;
+        }
+    }
+</style>

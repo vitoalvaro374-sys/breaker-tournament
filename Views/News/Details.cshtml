@@ -1,0 +1,143 @@
+@model BreakerTournament.Models.NewsArticle
+@using Microsoft.AspNetCore.Http.Extensions
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-10 col-xl-8 mx-auto">
+            <article class="news-article">
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <div class="article-image mb-4">
+                        <img src="@Model.ImagePath" alt="@Model.Title" class="img-fluid rounded">
+                    </div>
+                }
+
+                <div class="article-header mb-4">
+                    <div class="article-meta mb-3">
+                        <span class="meta-item">
+                            <i class="bi bi-calendar3 me-2"></i>
+                            @Model.PublishedAt.ToString("dd. MMMM yyyy, HH:mm") Uhr
+                        </span>
+                        <span class="meta-separator">•</span>
+                        <span class="meta-item">
+                            <i class="bi bi-person-fill me-2"></i>
+                            @Model.Author
+                        </span>
+                    </div>
+
+                    <h1 class="article-title">@Model.Title</h1>
+                </div>
+
+                <div class="article-content">
+                    @Html.Raw(Model.Content.Replace("\n", "<br>"))
+                </div>
+
+                <hr class="my-5">
+
+                <div class="article-footer">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a asp-action="Index" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Zurück zu allen News
+                        </a>
+
+                        <div class="share-buttons">
+                            <span class="text-muted me-3">Teilen:</span>
+                            <a href="https://twitter.com/intent/tweet?text=@Uri.EscapeDataString(Model.Title)&url=@Uri.EscapeDataString(Context.Request.GetDisplayUrl())" 
+                               target="_blank" 
+                               class="btn btn-sm btn-outline-secondary me-2"
+                               title="Auf Twitter teilen">
+                                <i class="bi bi-twitter"></i>
+                            </a>
+                            <a href="https://www.facebook.com/sharer/sharer.php?u=@Uri.EscapeDataString(Context.Request.GetDisplayUrl())" 
+                               target="_blank" 
+                               class="btn btn-sm btn-outline-secondary"
+                               title="Auf Facebook teilen">
+                                <i class="bi bi-facebook"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</div>
+
+<style>
+    .news-article {
+        background: rgba(20, 27, 61, 0.8);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: var(--border-radius);
+        padding: 3rem;
+    }
+
+    .article-image img {
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+        border: 1px solid rgba(0, 217, 255, 0.2);
+    }
+
+    .article-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+
+    .meta-separator {
+        color: var(--text-muted);
+    }
+
+    .article-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-cyan);
+        line-height: 1.2;
+        margin-bottom: 0;
+    }
+
+    .article-content {
+        color: var(--text-light);
+        font-size: 1.1rem;
+        line-height: 1.8;
+    }
+
+    .article-content p {
+        margin-bottom: 1.5rem;
+    }
+
+    .article-footer {
+        padding-top: 2rem;
+    }
+
+    .share-buttons {
+        display: flex;
+        align-items: center;
+    }
+
+    @@media (max-width: 768px) {
+        .news-article {
+            padding: 2rem 1.5rem;
+        }
+
+        .article-title {
+            font-size: 2rem;
+        }
+
+        .article-content {
+            font-size: 1rem;
+        }
+
+        .article-footer .d-flex {
+            flex-direction: column;
+            gap: 1.5rem;
+            align-items: flex-start !important;
+        }
+    }
+</style>

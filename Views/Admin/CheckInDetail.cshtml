@@ -1,0 +1,586 @@
+@model BreakerTournament.ViewModels.CheckInAdminDetailViewModel
+@{
+    ViewData["Title"] = $"Check-in Details: {Model.Team1Name} vs {Model.Team2Name}";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-info-circle"></i> Check-in Details</h1>
+        <a asp-action="CheckIns" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Zurück zur Übersicht
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["GeneratedToken"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <h5 class="alert-heading"><i class="bi bi-key-fill"></i> Token generiert für @TempData["GeneratedTokenTeam"]</h5>
+            <hr>
+            <p><strong>WICHTIG:</strong> Speichern Sie diesen Token jetzt. Er wird nur einmal angezeigt!</p>
+            <div class="input-group mb-3">
+                <input type="text" class="form-control font-monospace" id="generatedToken" 
+                       value="@TempData["GeneratedToken"]" readonly />
+                <button class="btn btn-outline-secondary" type="button" onclick="copyToken()">
+                    <i class="bi bi-clipboard"></i> Kopieren
+                </button>
+            </div>
+            <p class="mb-0">Check-in-Link: <code>https://[domain]/check-in/@TempData["GeneratedToken"]</code></p>
+        </div>
+    }
+
+    <!-- Match-Informationen -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-controller"></i> Match-Informationen</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <h3>@Model.Team1Name</h3>
+                            <p class="text-muted">@Model.Team1Tag</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <h4 class="text-muted">VS</h4>
+                            <p><span class="badge bg-secondary">@Model.Round</span></p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <h3>@Model.Team2Name</h3>
+                            <p class="text-muted">@Model.Team2Tag</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Turnier:</dt>
+                        <dd class="col-sm-8">@Model.TournamentName</dd>
+
+                        <dt class="col-sm-4">Datum & Zeit:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.MatchDateTime.HasValue)
+                            {
+                                @Model.MatchDateTime.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm") <text>Uhr</text>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Noch nicht festgelegt</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Best of:</dt>
+                        <dd class="col-sm-8">@Model.BestOf</dd>
+
+                        <dt class="col-sm-4">Match-Status:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-info">@Model.MatchStatus</span>
+                        </dd>
+
+                        @if (!string.IsNullOrEmpty(Model.StreamLink))
+                        {
+                            <dt class="col-sm-4">Stream:</dt>
+                            <dd class="col-sm-8">
+                                <a href="@Model.StreamLink" target="_blank">@Model.StreamLink</a>
+                            </dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header" style="background-color: @(Model.ReadinessInfo.BadgeClass == "bg-success" ? "#198754" : Model.ReadinessInfo.BadgeClass == "bg-danger" ? "#dc3545" : "#6c757d"); color: white;">
+                    <h5 class="mb-0"><i class="@Model.ReadinessInfo.Icon"></i> Bereitschaftsstatus</h5>
+                </div>
+                <div class="card-body text-center">
+                    <h3 class="mb-3">@Model.ReadinessInfo.StatusDescription</h3>
+
+                    @if (Model.ReadinessInfo.AreBothTeamsReady)
+                    {
+                        <div class="alert alert-success mb-0">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <strong>Beide Teams bereit!</strong> Match kann beginnen.
+                        </div>
+                    }
+                    else if (Model.ReadinessInfo.Status == MatchReadinessStatus.RequiresManualReview)
+                    {
+                        <div class="alert alert-danger mb-0">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <strong>Manuelle Prüfung erforderlich!</strong>
+                        </div>
+                    }
+
+                    <hr>
+
+                    <dl class="row mb-0 text-start">
+                        @if (Model.CheckInOpensAt.HasValue)
+                        {
+                            <dt class="col-sm-6">Check-in öffnet:</dt>
+                            <dd class="col-sm-6">@Model.CheckInOpensAt.Value.ToLocalTime().ToString("HH:mm")</dd>
+
+                            <dt class="col-sm-6">Check-in schließt:</dt>
+                            <dd class="col-sm-6">@Model.CheckInClosesAt?.ToLocalTime().ToString("HH:mm")</dd>
+                        }
+
+                        <dt class="col-sm-6">Fenster offen:</dt>
+                        <dd class="col-sm-6">
+                            @if (Model.IsCheckInWindowOpen)
+                            {
+                                <span class="badge bg-success">Ja</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Nein</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Check-in Details -->
+    <div class="row mb-4">
+        <!-- Team 1 Check-in -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-shield-fill"></i> @Model.Team1Name - Check-in
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Team1CheckIn != null)
+                    {
+                        <div class="alert alert-success">
+                            <h6><i class="bi bi-check-circle-fill"></i> Eingecheckt</h6>
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Zeitpunkt:</dt>
+                                <dd class="col-sm-8">@Model.Team1CheckIn.CheckedInAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</dd>
+
+                                <dt class="col-sm-4">Status:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge @GetCheckInBadge(Model.Team1CheckIn.Status)">
+                                        @Model.Team1CheckIn.Status
+                                    </span>
+                                </dd>
+
+                                @if (!string.IsNullOrEmpty(Model.Team1CheckIn.CheckedInBy))
+                                {
+                                    <dt class="col-sm-4">Eingecheckt von:</dt>
+                                    <dd class="col-sm-8">@Model.Team1CheckIn.CheckedInBy</dd>
+                                }
+
+                                @if (!string.IsNullOrEmpty(Model.Team1CheckIn.Notes))
+                                {
+                                    <dt class="col-sm-4">Notizen:</dt>
+                                    <dd class="col-sm-8">@Model.Team1CheckIn.Notes</dd>
+                                }
+                            </dl>
+                        </div>
+
+                        <!-- Admin-Aktionen -->
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#resetTeam1Modal">
+                                <i class="bi bi-arrow-counterclockwise"></i> Check-in zurücksetzen
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary">
+                            <i class="bi bi-hourglass"></i> Noch nicht eingecheckt
+                        </div>
+
+                        <!-- Manueller Check-in -->
+                        <form asp-action="ManualCheckIn" method="post" class="mb-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="matchId" value="@Model.MatchId" />
+                            <input type="hidden" name="teamId" value="@Model.Team1Id" />
+                            
+                            <div class="mb-3">
+                                <label for="notes1" class="form-label">Notizen (optional)</label>
+                                <textarea name="notes" id="notes1" class="form-control" rows="2"></textarea>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox" name="markAsLate" id="late1" class="form-check-input" value="true" />
+                                <label for="late1" class="form-check-label">Als verspätet markieren</label>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-check-circle"></i> Manuell einchecken
+                            </button>
+                        </form>
+                    }
+
+                    <!-- Token-Informationen -->
+                    <hr>
+                    <h6>Token-Status</h6>
+                    @if (Model.Team1Token != null)
+                    {
+                        <div class="alert alert-info mb-2">
+                            <small>
+                                <strong>Token:</strong> @Model.Team1Token.TokenPreview<br>
+                                <strong>Erstellt:</strong> @Model.Team1Token.CreatedAt.ToLocalTime().ToString("dd.MM. HH:mm")<br>
+                                <strong>Läuft ab:</strong> @Model.Team1Token.ExpiresAt.ToLocalTime().ToString("dd.MM. HH:mm")<br>
+                                <strong>Status:</strong>
+                                @@if (Model.Team1Token.IsUsed)
+                                {
+                                    <span class="badge bg-success">Verwendet</span>
+                                }
+                                else if (Model.Team1Token.IsRevoked)
+                                {
+                                    <span class="badge bg-danger">Widerrufen</span>
+                                }
+                                else if (Model.Team1Token.IsExpired)
+                                {
+                                    <span class="badge bg-warning">Abgelaufen</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">Aktiv</span>
+                                }
+                            </small>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-2">Kein aktiver Token</p>
+                    }
+
+                    @if (Model.UserIsAdministrator)
+                    {
+                        <div class="d-grid gap-2">
+                            <form asp-action="GenerateToken" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="matchId" value="@Model.MatchId" />
+                                <input type="hidden" name="teamId" value="@Model.Team1Id" />
+                                <button type="submit" class="btn btn-sm btn-primary w-100">
+                                    <i class="bi bi-key"></i> Token generieren
+                                </button>
+                            </form>
+                            
+                            @if (Model.Team1Token != null && !Model.Team1Token.IsRevoked)
+                            {
+                                <form asp-action="RevokeToken" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="matchId" value="@Model.MatchId" />
+                                    <input type="hidden" name="teamId" value="@Model.Team1Id" />
+                                    <button type="submit" class="btn btn-sm btn-danger w-100" 
+                                            onclick="return confirm('Token wirklich widerrufen?')">
+                                        <i class="bi bi-x-circle"></i> Token widerrufen
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Team 2 Check-in -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-shield-fill"></i> @Model.Team2Name - Check-in
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Team2CheckIn != null)
+                    {
+                        <div class="alert alert-success">
+                            <h6><i class="bi bi-check-circle-fill"></i> Eingecheckt</h6>
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Zeitpunkt:</dt>
+                                <dd class="col-sm-8">@Model.Team2CheckIn.CheckedInAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</dd>
+
+                                <dt class="col-sm-4">Status:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge @GetCheckInBadge(Model.Team2CheckIn.Status)">
+                                        @Model.Team2CheckIn.Status
+                                    </span>
+                                </dd>
+
+                                @if (!string.IsNullOrEmpty(Model.Team2CheckIn.CheckedInBy))
+                                {
+                                    <dt class="col-sm-4">Eingecheckt von:</dt>
+                                    <dd class="col-sm-8">@Model.Team2CheckIn.CheckedInBy</dd>
+                                }
+
+                                @if (!string.IsNullOrEmpty(Model.Team2CheckIn.Notes))
+                                {
+                                    <dt class="col-sm-4">Notizen:</dt>
+                                    <dd class="col-sm-8">@Model.Team2CheckIn.Notes</dd>
+                                }
+                            </dl>
+                        </div>
+
+                        <!-- Admin-Aktionen -->
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#resetTeam2Modal">
+                                <i class="bi bi-arrow-counterclockwise"></i> Check-in zurücksetzen
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary">
+                            <i class="bi bi-hourglass"></i> Noch nicht eingecheckt
+                        </div>
+
+                        <!-- Manueller Check-in -->
+                        <form asp-action="ManualCheckIn" method="post" class="mb-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="matchId" value="@Model.MatchId" />
+                            <input type="hidden" name="teamId" value="@Model.Team2Id" />
+                            
+                            <div class="mb-3">
+                                <label for="notes2" class="form-label">Notizen (optional)</label>
+                                <textarea name="notes" id="notes2" class="form-control" rows="2"></textarea>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input type="checkbox" name="markAsLate" id="late2" class="form-check-input" value="true" />
+                                <label for="late2" class="form-check-label">Als verspätet markieren</label>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-check-circle"></i> Manuell einchecken
+                            </button>
+                        </form>
+                    }
+
+                    <!-- Token-Informationen -->
+                    <hr>
+                    <h6>Token-Status</h6>
+                    @if (Model.Team2Token != null)
+                    {
+                        <div class="alert alert-info mb-2">
+                            <small>
+                                <strong>Token:</strong> @Model.Team2Token.TokenPreview<br>
+                                <strong>Erstellt:</strong> @Model.Team2Token.CreatedAt.ToLocalTime().ToString("dd.MM. HH:mm")<br>
+                                <strong>Läuft ab:</strong> @Model.Team2Token.ExpiresAt.ToLocalTime().ToString("dd.MM. HH:mm")<br>
+                                <strong>Status:</strong>
+                                @if (Model.Team2Token.IsUsed)
+                                {
+                                    <span class="badge bg-success">Verwendet</span>
+                                }
+                                else if (Model.Team2Token.IsRevoked)
+                                {
+                                    <span class="badge bg-danger">Widerrufen</span>
+                                }
+                                else if (Model.Team2Token.IsExpired)
+                                {
+                                    <span class="badge bg-warning">Abgelaufen</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">Aktiv</span>
+                                }
+                            </small>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-2">Kein aktiver Token</p>
+                    }
+
+                    @if (Model.UserIsAdministrator)
+                    {
+                        <div class="d-grid gap-2">
+                            <form asp-action="GenerateToken" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="matchId" value="@Model.MatchId" />
+                                <input type="hidden" name="teamId" value="@Model.Team2Id" />
+                                <button type="submit" class="btn btn-sm btn-primary w-100">
+                                    <i class="bi bi-key"></i> Token generieren
+                                </button>
+                            </form>
+                            
+                            @if (Model.Team2Token != null && !Model.Team2Token.IsRevoked)
+                            {
+                                <form asp-action="RevokeToken" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="matchId" value="@Model.MatchId" />
+                                    <input type="hidden" name="teamId" value="@Model.Team2Id" />
+                                    <button type="submit" class="btn btn-sm btn-danger w-100" 
+                                            onclick="return confirm('Token wirklich widerrufen?')">
+                                        <i class="bi bi-x-circle"></i> Token widerrufen
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin-Aktionen -->
+    @if (Model.UserIsAdministrator)
+    {
+        <div class="card mb-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-shield-lock"></i> Administrator-Aktionen</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a asp-action="DefaultWin" asp-route-id="@Model.MatchId" 
+                           class="btn btn-danger w-100">
+                            <i class="bi bi-trophy"></i> Default Win vergeben
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Audit-Historie -->
+    <div class="card">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Audit-Historie</h5>
+        </div>
+        <div class="card-body">
+            @if (!Model.AuditHistory.Any())
+            {
+                <p class="text-muted mb-0">Keine Audit-Einträge vorhanden.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Zeitpunkt</th>
+                                <th>Aktion</th>
+                                <th>Benutzer</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in Model.AuditHistory)
+                            {
+                                <tr>
+                                    <td>@entry.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</td>
+                                    <td><span class="badge bg-secondary">@entry.Action</span></td>
+                                    <td>@entry.User</td>
+                                    <td><small>@entry.Details</small></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Reset Team 1 Modal -->
+<div class="modal fade" id="resetTeam1Modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="ResetCheckIn" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="matchId" value="@Model.MatchId" />
+                <input type="hidden" name="teamId" value="@Model.Team1Id" />
+                
+                <div class="modal-header">
+                    <h5 class="modal-title">Check-in zurücksetzen: @Model.Team1Name</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Warnung:</strong> Diese Aktion wird den Check-in von @Model.Team1Name entfernen.
+                    </div>
+                    <div class="mb-3">
+                        <label for="reason1" class="form-label">Begründung (erforderlich)</label>
+                        <textarea name="reason" id="reason1" class="form-control" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="submit" class="btn btn-warning">Zurücksetzen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Team 2 Modal -->
+<div class="modal fade" id="resetTeam2Modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="ResetCheckIn" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="matchId" value="@Model.MatchId" />
+                <input type="hidden" name="teamId" value="@Model.Team2Id" />
+                
+                <div class="modal-header">
+                    <h5 class="modal-title">Check-in zurücksetzen: @Model.Team2Name</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Warnung:</strong> Diese Aktion wird den Check-in von @Model.Team2Name entfernen.
+                    </div>
+                    <div class="mb-3">
+                        <label for="reason2" class="form-label">Begründung (erforderlich)</label>
+                        <textarea name="reason" id="reason2" class="form-control" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Abbrechen</button>
+                    <button type="submit" class="btn btn-warning">Zurücksetzen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyToken() {
+            var tokenInput = document.getElementById('generatedToken');
+            tokenInput.select();
+            document.execCommand('copy');
+            alert('Token wurde in die Zwischenablage kopiert!');
+        }
+    </script>
+}
+
+@functions {
+    string GetCheckInBadge(MatchCheckInStatus status)
+    {
+        return status switch
+        {
+            MatchCheckInStatus.CheckedIn => "bg-success",
+            MatchCheckInStatus.Late => "bg-warning",
+            MatchCheckInStatus.ManuallyConfirmed => "bg-info",
+            MatchCheckInStatus.Cancelled => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+}

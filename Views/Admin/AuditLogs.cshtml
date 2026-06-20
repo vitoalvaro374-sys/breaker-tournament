@@ -1,0 +1,277 @@
+@model BreakerTournament.ViewModels.AuditLogViewModel
+@{
+    ViewData["Title"] = "Audit-Logs";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-clipboard-list"></i> Audit-Logs</h2>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Zurück zum Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Info"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            @TempData["Info"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filter-Panel -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-filter"></i> Filter
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="AuditLogs">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label for="dateFrom" class="form-label">Von Datum</label>
+                        <input type="date" class="form-control" id="dateFrom" name="dateFrom" 
+                               value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="dateTo" class="form-label">Bis Datum</label>
+                        <input type="date" class="form-control" id="dateTo" name="dateTo" 
+                               value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="actionFilter" class="form-label">Aktion</label>
+                        <select class="form-select" id="actionFilter" name="actionFilter">
+                            <option value="">Alle Aktionen</option>
+                            @foreach (var action in Model.AvailableActions)
+                            {
+                                <option value="@action" selected="@(Model.ActionFilter == action)">@action</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="entityFilter" class="form-label">Entitätstyp</label>
+                        <select class="form-select" id="entityFilter" name="entityFilter">
+                            <option value="">Alle Typen</option>
+                            @foreach (var entity in Model.AvailableEntities)
+                            {
+                                <option value="@entity" selected="@(Model.EntityFilter == entity)">@entity</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-3 mt-2">
+                    <div class="col-md-3">
+                        <label for="userFilter" class="form-label">Benutzer</label>
+                        <input type="text" class="form-control" id="userFilter" name="userFilter" 
+                               value="@Model.UserFilter" placeholder="Benutzername suchen..." 
+                               list="userList" />
+                        <datalist id="userList">
+                            @foreach (var user in Model.AvailableUsers)
+                            {
+                                <option value="@user" />
+                            }
+                        </datalist>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="roleFilter" class="form-label">Rolle</label>
+                        <select class="form-select" id="roleFilter" name="roleFilter">
+                            <option value="">Alle Rollen</option>
+                            @foreach (var role in Model.AvailableRoles)
+                            {
+                                <option value="@role" selected="@(Model.RoleFilter == role)">@role</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="entityIdFilter" class="form-label">Entitäts-ID</label>
+                        <input type="number" class="form-control" id="entityIdFilter" name="entityIdFilter" 
+                               value="@Model.EntityIdFilter" placeholder="z.B. 42" />
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fas fa-search"></i> Filtern
+                        </button>
+                        <a asp-action="AuditLogs" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Zurücksetzen
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ergebnis-Info -->
+    <div class="mb-3">
+        <p class="text-muted">
+            Zeige @Model.Entries.Count von @Model.TotalEntries Einträgen
+            (Seite @Model.CurrentPage von @Model.TotalPages)
+        </p>
+    </div>
+
+    <!-- Audit-Log-Tabelle -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-sm mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 160px;">Zeitstempel</th>
+                            <th style="width: 120px;">Benutzer</th>
+                            <th style="width: 100px;">Rolle</th>
+                            <th style="width: 150px;">Aktion</th>
+                            <th style="width: 120px;">Entität</th>
+                            <th style="width: 80px;">ID</th>
+                            <th>Details</th>
+                            <th style="width: 120px;">IP-Hash</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Entries.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="fas fa-info-circle"></i> Keine Einträge gefunden.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var entry in Model.Entries)
+                            {
+                                <tr>
+                                    <td>
+                                        <small class="text-nowrap">
+                                            @entry.Timestamp.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">@(entry.UserName ?? "System")</span>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(entry.UserRole))
+                                        {
+                                            <span class="badge @(entry.UserRole == "Administrator" ? "bg-danger" : entry.UserRole == "Moderator" ? "bg-warning" : "bg-info")">
+                                                @entry.UserRole
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <code class="text-primary">@entry.Action</code>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@entry.Entity</small>
+                                    </td>
+                                    <td>
+                                        @if (entry.EntityId.HasValue)
+                                        {
+                                            <span class="badge bg-light text-dark">#@entry.EntityId</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small>@entry.Details</small>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(entry.IpAddressHash))
+                                        {
+                                            <small class="font-monospace text-muted" title="Gehashte IP-Adresse">
+                                                @entry.IpAddressHash
+                                            </small>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-4" aria-label="Audit log navigation">
+            <ul class="pagination justify-content-center">
+                @{
+                    var routeValues = new Dictionary<string, string?>
+                    {
+                        ["dateFrom"] = Model.DateFrom?.ToString("yyyy-MM-dd"),
+                        ["dateTo"] = Model.DateTo?.ToString("yyyy-MM-dd"),
+                        ["userFilter"] = Model.UserFilter,
+                        ["roleFilter"] = Model.RoleFilter,
+                        ["actionFilter"] = Model.ActionFilter,
+                        ["entityFilter"] = Model.EntityFilter,
+                        ["entityIdFilter"] = Model.EntityIdFilter?.ToString(),
+                        ["pageSize"] = Model.PageSize.ToString()
+                    };
+                }
+
+                <!-- Erste Seite -->
+                @if (Model.CurrentPage > 1)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="AuditLogs" 
+                           asp-all-route-data="@(routeValues.Append(new KeyValuePair<string, string?>("page", "1")).ToDictionary(x => x.Key, x => x.Value))">
+                            &laquo; Erste
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" asp-action="AuditLogs" 
+                           asp-all-route-data="@(routeValues.Append(new KeyValuePair<string, string?>("page", (Model.CurrentPage - 1).ToString())).ToDictionary(x => x.Key, x => x.Value))">
+                            Zurück
+                        </a>
+                    </li>
+                }
+
+                <!-- Seitenzahlen -->
+                @{
+                    var startPage = Math.Max(1, Model.CurrentPage - 2);
+                    var endPage = Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+                }
+                @for (var i = startPage; i <= endPage; i++)
+                {
+                    var pageNum = i;
+                    <li class="page-item @(pageNum == Model.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="AuditLogs" 
+                           asp-all-route-data="@(routeValues.Append(new KeyValuePair<string, string?>("page", pageNum.ToString())).ToDictionary(x => x.Key, x => x.Value))">
+                            @pageNum
+                        </a>
+                    </li>
+                }
+
+                <!-- Letzte Seite -->
+                @if (Model.CurrentPage < Model.TotalPages)
+                {
+                    <li class="page-item">
+                        <a class="page-link" asp-action="AuditLogs" 
+                           asp-all-route-data="@(routeValues.Append(new KeyValuePair<string, string?>("page", (Model.CurrentPage + 1).ToString())).ToDictionary(x => x.Key, x => x.Value))">
+                            Weiter
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" asp-action="AuditLogs" 
+                           asp-all-route-data="@(routeValues.Append(new KeyValuePair<string, string?>("page", Model.TotalPages.ToString())).ToDictionary(x => x.Key, x => x.Value))">
+                            Letzte &raquo;
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-submit bei Dropdown-Änderung (optional)
+        document.getElementById('actionFilter')?.addEventListener('change', function() {
+            this.form.submit();
+        });
+        document.getElementById('entityFilter')?.addEventListener('change', function() {
+            this.form.submit();
+        });
+        document.getElementById('roleFilter')?.addEventListener('change', function() {
+            this.form.submit();
+        });
+    </script>
+}

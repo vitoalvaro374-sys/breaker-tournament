@@ -1,0 +1,623 @@
+@model BreakerTournament.ViewModels.ScheduleViewModel
+@{
+    ViewData["Title"] = "Spielplan";
+}
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   EPIC SCHEDULE PAGE - CHAMPIONSHIP EDITION
+   ═══════════════════════════════════════════════════════════ */
+
+.schedule-hero {
+    background: linear-gradient(180deg, #010a13 0%, #0a1428 100%);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.schedule-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(200, 155, 60, 0.1) 0%, transparent 60%);
+}
+
+.schedule-hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    letter-spacing: 0.3em;
+    color: #c89b3c;
+    text-shadow: 0 0 40px rgba(200, 155, 60, 0.5);
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.schedule-hero-subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.2rem;
+    color: rgba(240, 230, 210, 0.7);
+    letter-spacing: 0.08em;
+    position: relative;
+    z-index: 1;
+}
+
+/* Filter Section */
+.schedule-filter-section {
+    padding: 3rem 2rem;
+    background: linear-gradient(180deg, #0a1428 0%, #010a13 100%);
+}
+
+.schedule-filter-box {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(15, 25, 35, 0.95));
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.schedule-filter-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    color: #c89b3c;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+}
+
+.schedule-filter-select {
+    background: rgba(15, 25, 35, 0.8);
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    color: #f0e6d2;
+    padding: 0.9rem 1.2rem;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.schedule-filter-select:focus {
+    outline: none;
+    border-color: #c89b3c;
+    box-shadow: 0 0 20px rgba(200, 155, 60, 0.3);
+}
+
+.schedule-filter-btn {
+    padding: 0.9rem 2rem;
+    background: linear-gradient(135deg, #c89b3c, #785a28);
+    color: #0a1428;
+    border: 2px solid #c89b3c;
+    border-radius: 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(200, 155, 60, 0.4);
+    width: 100%;
+}
+
+.schedule-filter-btn:hover {
+    box-shadow: 0 6px 25px rgba(200, 155, 60, 0.6);
+    transform: translateY(-2px);
+    border-color: #f0e6d2;
+}
+
+/* Matches Content */
+.schedule-content {
+    padding: 4rem 2rem;
+    background: linear-gradient(180deg, #010a13 0%, #0f1923 100%);
+}
+
+.schedule-count {
+    text-align: center;
+    margin-bottom: 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: #c89b3c;
+    letter-spacing: 0.15em;
+}
+
+.schedule-matches-list {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.epic-match-card {
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(15, 25, 35, 0.95));
+    border: 2px solid rgba(200, 155, 60, 0.25);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.epic-match-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #c89b3c, transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.epic-match-card:hover {
+    border-color: #c89b3c;
+    box-shadow: 0 10px 35px rgba(200, 155, 60, 0.3);
+    transform: translateY(-3px);
+}
+
+.epic-match-card:hover::before {
+    opacity: 1;
+}
+
+.epic-match-card.live {
+    border-color: #ff5252;
+    box-shadow: 0 10px 35px rgba(255, 82, 82, 0.4);
+    animation: liveCardPulse 2s ease-in-out infinite;
+}
+
+@@keyframes liveCardPulse {
+    0%, 100% { box-shadow: 0 10px 35px rgba(255, 82, 82, 0.4); }
+    50% { box-shadow: 0 15px 45px rgba(255, 82, 82, 0.6); }
+}
+
+/* Match Header */
+.epic-match-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid rgba(200, 155, 60, 0.2);
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.epic-match-round {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: #c89b3c;
+    letter-spacing: 0.15em;
+}
+
+.epic-match-meta {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.epic-match-time {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: rgba(240, 230, 210, 0.7);
+}
+
+.epic-match-bestof {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: rgba(200, 155, 60, 0.8);
+    font-weight: 600;
+}
+
+.epic-status-badge {
+    padding: 0.5rem 1.2rem;
+    border-radius: 20px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.epic-status-badge.scheduled {
+    background: rgba(108, 117, 125, 0.15);
+    color: #adb5bd;
+    border: 1px solid rgba(108, 117, 125, 0.3);
+}
+
+.epic-status-badge.inprogress {
+    background: rgba(255, 193, 7, 0.15);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    animation: statusPulse 2s ease-in-out infinite;
+}
+
+.epic-status-badge.completed {
+    background: rgba(0, 255, 204, 0.15);
+    color: #00ffcc;
+    border: 1px solid rgba(0, 255, 204, 0.3);
+}
+
+.epic-status-badge.postponed {
+    background: rgba(157, 78, 221, 0.15);
+    color: #9d4edd;
+    border: 1px solid rgba(157, 78, 221, 0.3);
+}
+
+.epic-status-badge.cancelled {
+    background: rgba(220, 53, 69, 0.15);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+@@keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* Match Teams */
+.epic-match-teams {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 2rem;
+    align-items: center;
+}
+
+.epic-team-box {
+    background: rgba(15, 25, 35, 0.6);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    border-radius: 8px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.epic-team-box:hover {
+    border-color: rgba(200, 155, 60, 0.4);
+    background: rgba(15, 25, 35, 0.8);
+}
+
+.epic-team-box.winner {
+    border-color: #c89b3c;
+    box-shadow: inset 0 0 30px rgba(200, 155, 60, 0.1);
+    background: linear-gradient(90deg, rgba(200, 155, 60, 0.08) 0%, rgba(15, 25, 35, 0.8) 100%);
+}
+
+.epic-team-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #f0e6d2;
+    margin-bottom: 0.5rem;
+}
+
+.epic-team-box.winner .epic-team-name {
+    color: #c89b3c;
+    text-shadow: 0 0 15px rgba(200, 155, 60, 0.5);
+}
+
+.epic-team-name a {
+    color: inherit;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.epic-team-name a:hover {
+    color: #c89b3c;
+}
+
+.epic-team-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: #c89b3c;
+    text-shadow: 0 0 15px rgba(200, 155, 60, 0.4);
+}
+
+.epic-team-box.winner .epic-team-score {
+    font-size: 3rem;
+    color: #f0e6d2;
+    text-shadow: 0 0 25px rgba(200, 155, 60, 0.8);
+}
+
+.epic-match-vs {
+    text-align: center;
+}
+
+.epic-vs-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    color: rgba(200, 155, 60, 0.4);
+    letter-spacing: 0.2em;
+}
+
+.epic-live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    background: rgba(255, 82, 82, 0.15);
+    border: 2px solid #ff5252;
+    border-radius: 20px;
+    color: #ff5252;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.15em;
+    animation: livePulse 1.5s ease-in-out infinite;
+}
+
+.epic-live-pulse {
+    width: 10px;
+    height: 10px;
+    background: #ff5252;
+    border-radius: 50%;
+    animation: pulseDot 1.5s ease-in-out infinite;
+}
+
+@@keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(0.98); }
+}
+
+@@keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+}
+
+/* Match Footer */
+.epic-match-footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(200, 155, 60, 0.15);
+    text-align: center;
+}
+
+.epic-stream-btn {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    background: transparent;
+    border: 2px solid #9d4edd;
+    color: #9d4edd;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.epic-stream-btn:hover {
+    background: rgba(157, 78, 221, 0.1);
+    box-shadow: 0 4px 20px rgba(157, 78, 221, 0.3);
+    transform: translateX(5px);
+}
+
+/* Empty State */
+.schedule-empty {
+    text-align: center;
+    padding: 5rem 2rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.schedule-empty-icon {
+    font-size: 5rem;
+    color: rgba(200, 155, 60, 0.3);
+    margin-bottom: 2rem;
+}
+
+.schedule-empty-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: #c89b3c;
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+}
+
+.schedule-empty-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    color: rgba(240, 230, 210, 0.6);
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .schedule-hero-title {
+        font-size: 2.5rem;
+        letter-spacing: 0.2em;
+    }
+    
+    .epic-match-teams {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .epic-match-vs {
+        order: -1;
+        margin-bottom: 1rem;
+    }
+    
+    .epic-match-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+
+<!-- Hero Section -->
+<section class="schedule-hero">
+    <h1 class="schedule-hero-title">SPIELPLAN</h1>
+    <p class="schedule-hero-subtitle">Alle Matches des Breaker Tournament 2026</p>
+</section>
+
+<!-- Filter Section -->
+<section class="schedule-filter-section">
+    <div class="container">
+        <div class="schedule-filter-box">
+            <form method="get">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="schedule-filter-label">⚔️ Runde</label>
+                        <select name="round" class="form-select schedule-filter-select">
+                            <option value="">Alle Runden</option>
+                            @foreach (var round in Model.AvailableRounds)
+                            {
+                                <option value="@round" selected="@(Model.SelectedRound == round)">@round</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="schedule-filter-label">🛡️ Team</label>
+                        <select name="teamId" class="form-select schedule-filter-select">
+                            <option value="">Alle Teams</option>
+                            @foreach (var team in Model.AvailableTeams)
+                            {
+                                <option value="@team.Id" selected="@(Model.SelectedTeamId == team.Id)">@team.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="schedule-filter-label">📊 Status</label>
+                        <select name="status" class="form-select schedule-filter-select">
+                            <option value="">Alle Status</option>
+                            <option value="Scheduled" selected="@(Model.SelectedStatus == "Scheduled")">Geplant</option>
+                            <option value="InProgress" selected="@(Model.SelectedStatus == "InProgress")">Läuft</option>
+                            <option value="Completed" selected="@(Model.SelectedStatus == "Completed")">Beendet</option>
+                            <option value="Postponed" selected="@(Model.SelectedStatus == "Postponed")">Verschoben</option>
+                            <option value="Cancelled" selected="@(Model.SelectedStatus == "Cancelled")">Abgesagt</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn schedule-filter-btn">
+                            🎯 Filtern
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Matches Content -->
+<section class="schedule-content">
+    <div class="container">
+        @if (Model.Matches.Any())
+        {
+            <div class="schedule-count">
+                ⚡ @Model.Matches.Count MATCH@(Model.Matches.Count == 1 ? "" : "ES") GEFUNDEN ⚡
+            </div>
+
+            <div class="schedule-matches-list">
+                @foreach (var match in Model.Matches)
+                {
+                    <div class="epic-match-card @(match.IsLive ? "live" : "")">
+                        <!-- Match Header -->
+                        <div class="epic-match-header">
+                            <div class="epic-match-round">🏆 @match.Round</div>
+                            <div class="epic-match-meta">
+                                @if (match.ScheduledTime.HasValue)
+                                {
+                                    <div class="epic-match-time">
+                                        📅 @match.ScheduledTime.Value.ToString("dd.MM.yyyy • HH:mm") Uhr
+                                    </div>
+                                }
+                                <div class="epic-match-bestof">
+                                    Best of @match.BestOf
+                                </div>
+                                <div class="epic-status-badge @(match.Status.ToLower())">
+                                    @match.Status switch
+                                    {
+                                        "Scheduled" => "Geplant",
+                                        "InProgress" => "● Läuft",
+                                        "Completed" => "✓ Beendet",
+                                        "Postponed" => "Verschoben",
+                                        "Cancelled" => "Abgesagt",
+                                        _ => match.Status
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Match Teams -->
+                        <div class="epic-match-teams">
+                            <!-- Team 1 -->
+                            <div class="epic-team-box @(match.IsCompleted && match.WinnerTeamId == match.Team1Id ? "winner" : "")">
+                                <div class="epic-team-name">
+                                    @if (match.Team1Id.HasValue)
+                                    {
+                                        <a asp-controller="Teams" asp-action="Details" asp-route-id="@match.Team1Id">
+                                            @match.Team1Name
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span style="opacity: 0.4;">@(match.Team1Name ?? "TBD")</span>
+                                    }
+                                </div>
+                                @if (match.IsCompleted)
+                                {
+                                    <div class="epic-team-score">@match.Team1Score</div>
+                                }
+                            </div>
+
+                            <!-- VS / LIVE -->
+                            <div class="epic-match-vs">
+                                @if (match.IsLive)
+                                {
+                                    <div class="epic-live-indicator">
+                                        <span class="epic-live-pulse"></span>
+                                        LIVE
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="epic-vs-text">VS</div>
+                                }
+                            </div>
+
+                            <!-- Team 2 -->
+                            <div class="epic-team-box @(match.IsCompleted && match.WinnerTeamId == match.Team2Id ? "winner" : "")">
+                                <div class="epic-team-name">
+                                    @if (match.Team2Id.HasValue)
+                                    {
+                                        <a asp-controller="Teams" asp-action="Details" asp-route-id="@match.Team2Id">
+                                            @match.Team2Name
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span style="opacity: 0.4;">@(match.Team2Name ?? "TBD")</span>
+                                    }
+                                </div>
+                                @if (match.IsCompleted)
+                                {
+                                    <div class="epic-team-score">@match.Team2Score</div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Stream Link -->
+                        @if (!string.IsNullOrEmpty(match.StreamLink))
+                        {
+                            <div class="epic-match-footer">
+                                <a href="@match.StreamLink" target="_blank" class="epic-stream-btn">
+                                    📺 Stream ansehen →
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="schedule-empty">
+                <div class="schedule-empty-icon">📅</div>
+                <h2 class="schedule-empty-title">KEINE MATCHES GEFUNDEN</h2>
+                <p class="schedule-empty-text">
+                    Keine Matches entsprechen den ausgewählten Filtern.
+                </p>
+            </div>
+        }
+    </div>
+</section>

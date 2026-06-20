@@ -1,0 +1,62 @@
+@model IEnumerable<Team>
+@{
+    ViewData["Title"] = "Teams verwalten";
+}
+
+<div class="container py-5">
+    <h1 class="mb-4">Teams verwalten</h1>
+    <a href="/Admin" class="btn btn-secondary mb-3">← Zurück zum Dashboard</a>
+    
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-dark table-striped">
+                <thead>
+                    <tr>
+                        <th>Team</th>
+                        <th>Captain</th>
+                        <th>E-Mail</th>
+                        <th>Spieler</th>
+                        <th>Status</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var team in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@team.TeamName</strong><br>
+                                <small class="text-muted">@team.Tag</small>
+                            </td>
+                            <td>@team.CaptainName</td>
+                            <td>@team.CaptainEmail</td>
+                            <td>@team.Players.Count</td>
+                            <td>
+                                <span class="badge @(team.Status switch {
+                                    RegistrationStatus.Approved => "bg-success",
+                                    RegistrationStatus.Pending => "bg-warning",
+                                    RegistrationStatus.Rejected => "bg-danger",
+                                    _ => "bg-secondary"
+                                })">@team.Status</span>
+                            </td>
+                            <td>
+                                <a href="/Teams/Details/@team.Id" class="btn btn-sm btn-info">Details</a>
+                                @if (team.Status == RegistrationStatus.Pending)
+                                {
+                                    <a href="/Admin/ApproveTeam/@team.Id" class="btn btn-sm btn-success">Genehmigen</a>
+                                    <a href="/Admin/RejectTeam/@team.Id" class="btn btn-sm btn-warning">Ablehnen</a>
+                                }
+                                <a href="/Admin/DeleteTeam/@team.Id" class="btn btn-sm btn-danger" onclick="return confirm('Team wirklich löschen?')">Löschen</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">Keine Teams vorhanden.</div>
+    }
+</div>

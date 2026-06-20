@@ -1,0 +1,2107 @@
+/* ============================================
+   BREAKER TOURNAMENT - LEAGUE OF LEGENDS EPIC DESIGN
+   Hexagonal, Gold-Accented, Cinematic Theme
+   ============================================ */
+
+/* CSS Variables */
+:root {
+    /* League of Legends Hauptfarben */
+    --lol-gold: #c89b3c;
+    --lol-gold-light: #f0e6d2;
+    --lol-gold-dark: #785a28;
+    --lol-blue: #0bc6e3;
+    --lol-blue-dark: #0a1428;
+    --lol-blue-mid: #1e2328;
+    --lol-teal: #00ffcc;
+    --lol-purple: #9d4edd;
+    
+    /* Hintergrundfarben - Dunkler & Dramatischer */
+    --dark-bg: #010a13;
+    --dark-bg-secondary: #0a1428;
+    --dark-bg-tertiary: #1e2328;
+    --dark-bg-card: #0f1923;
+    --dark-overlay: rgba(1, 10, 19, 0.85);
+    
+    /* Textfarben */
+    --text-primary: #f0e6d2;
+    --text-secondary: #c8aa6e;
+    --text-muted: #5b5a56;
+    --text-gold: #c89b3c;
+    
+    /* Gradienten - Epischer & Dramatischer */
+    --gradient-gold: linear-gradient(135deg, #c89b3c 0%, #f0e6d2 50%, #c89b3c 100%);
+    --gradient-blue-gold: linear-gradient(135deg, #0bc6e3 0%, #c89b3c 100%);
+    --gradient-dark: linear-gradient(180deg, #010a13 0%, #0a1428 50%, #010a13 100%);
+    --gradient-card: linear-gradient(135deg, rgba(15, 25, 35, 0.9) 0%, rgba(30, 35, 40, 0.95) 100%);
+    --gradient-hero: radial-gradient(ellipse at top, #0a1428 0%, #010a13 100%);
+    
+    /* Schatten - Dramatischer mit Gold */
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.6);
+    --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.7);
+    --shadow-lg: 0 8px 48px rgba(0, 0, 0, 0.8);
+    --shadow-glow-gold: 0 0 30px rgba(200, 155, 60, 0.5), 0 0 60px rgba(200, 155, 60, 0.3);
+    --shadow-glow-blue: 0 0 30px rgba(11, 198, 227, 0.5), 0 0 60px rgba(11, 198, 227, 0.3);
+    --shadow-glow-teal: 0 0 30px rgba(0, 255, 204, 0.5);
+    
+    /* Abstände */
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 1rem;
+    --spacing-md: 1.5rem;
+    --spacing-lg: 2rem;
+    --spacing-xl: 3rem;
+    --spacing-xxl: 4rem;
+    
+    /* Border Radius - Hexagonal Style */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    
+    /* Transitions */
+    --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Z-Index */
+    --z-background: -1;
+    --z-dropdown: 1000;
+    --z-sticky: 1020;
+    --z-fixed: 1030;
+    --z-modal: 1050;
+}
+
+/* ============================================
+   GLOBAL STYLES
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    background-color: var(--dark-bg);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    position: relative;
+    overflow-x: hidden;
+}
+
+main {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Bebas Neue', 'Arial Black', sans-serif;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: var(--spacing-md);
+    color: var(--text-gold);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+h1 { font-size: 3.5rem; }
+h2 { font-size: 2.5rem; }
+h3 { font-size: 2rem; }
+h4 { font-size: 1.75rem; }
+h5 { font-size: 1.5rem; }
+h6 { font-size: 1.25rem; }
+
+p {
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-secondary);
+}
+
+a {
+    color: var(--lol-gold);
+    text-decoration: none;
+    transition: var(--transition-fast);
+}
+
+a:hover {
+    color: var(--lol-gold-light);
+    text-shadow: 0 0 10px rgba(200, 155, 60, 0.5);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Container */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-md);
+}
+
+@media (min-width: 768px) {
+    .container {
+        padding: 0 var(--spacing-lg);
+    }
+}
+
+/* Section Spacing */
+section {
+    padding: var(--spacing-xxl) 0;
+    position: relative;
+}
+
+@media (max-width: 768px) {
+    section {
+        padding: var(--spacing-xl) 0;
+    }
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+    position: relative;
+}
+
+.section-title h2 {
+    font-family: 'Cinzel', serif;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 3rem;
+    margin-bottom: var(--spacing-sm);
+    text-shadow: 0 0 30px rgba(200, 155, 60, 0.3);
+    position: relative;
+    display: inline-block;
+}
+
+.section-title h2::before,
+.section-title h2::after {
+    content: '◆';
+    color: var(--lol-gold);
+    font-size: 0.6em;
+    margin: 0 1rem;
+    opacity: 0.6;
+}
+
+.section-title p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* ============================================
+   ANIMATED BACKGROUND EFFECTS
+   ============================================ */
+
+/* Hexagonal Background Pattern */
+.hex-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-background);
+    overflow: hidden;
+    background: 
+        radial-gradient(ellipse at top, rgba(10, 20, 40, 0.9) 0%, var(--dark-bg) 100%),
+        repeating-linear-gradient(90deg, transparent 0px, rgba(200, 155, 60, 0.02) 1px, transparent 2px, transparent 80px),
+        repeating-linear-gradient(0deg, transparent 0px, rgba(11, 198, 227, 0.02) 1px, transparent 2px, transparent 80px);
+}
+
+/* Animated Hexagon Particles */
+.hex-particle {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    opacity: 0.1;
+    animation: floatHex 20s infinite ease-in-out;
+}
+
+.hex-particle::before {
+    content: '⬡';
+    font-size: 100px;
+    color: var(--lol-gold);
+    text-shadow: 0 0 20px rgba(200, 155, 60, 0.5);
+}
+
+.hex-particle:nth-child(1) {
+    top: 10%;
+    left: 10%;
+    animation-delay: 0s;
+    animation-duration: 25s;
+}
+
+.hex-particle:nth-child(2) {
+    top: 20%;
+    right: 15%;
+    animation-delay: 5s;
+    animation-duration: 30s;
+}
+
+.hex-particle:nth-child(3) {
+    top: 60%;
+    left: 20%;
+    animation-delay: 10s;
+    animation-duration: 22s;
+}
+
+.hex-particle:nth-child(4) {
+    bottom: 20%;
+    right: 20%;
+    animation-delay: 3s;
+    animation-duration: 28s;
+}
+
+.hex-particle:nth-child(5) {
+    top: 40%;
+    left: 50%;
+    animation-delay: 8s;
+    animation-duration: 26s;
+}
+
+.hex-particle:nth-child(6) {
+    bottom: 30%;
+    left: 70%;
+    animation-delay: 12s;
+    animation-duration: 24s;
+}
+
+@keyframes floatHex {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg) scale(1);
+        opacity: 0.05;
+    }
+    50% {
+        transform: translateY(-100px) rotate(180deg) scale(1.2);
+        opacity: 0.15;
+    }
+}
+
+/* Glowing Orbs */
+.glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: var(--z-background);
+    animation: pulse 8s infinite ease-in-out;
+    pointer-events: none;
+}
+
+.glow-orb-1 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(200, 155, 60, 0.15) 0%, transparent 70%);
+    top: 10%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.glow-orb-2 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(11, 198, 227, 0.1) 0%, transparent 70%);
+    top: 50%;
+    right: 10%;
+    animation-delay: 3s;
+}
+
+.glow-orb-3 {
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(157, 78, 221, 0.1) 0%, transparent 70%);
+    bottom: 20%;
+    left: 30%;
+    animation-delay: 6s;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+}
+
+/* ============================================
+   NAVIGATION - EPIC LOL STYLE
+   ============================================ */
+
+.navbar {
+    background: linear-gradient(180deg, rgba(10, 20, 40, 0.98) 0%, rgba(1, 10, 19, 0.95) 100%);
+    backdrop-filter: blur(20px);
+    box-shadow: 
+        0 4px 30px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(200, 155, 60, 0.2),
+        inset 0 -1px 0 0 rgba(200, 155, 60, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    padding: 0;
+    border-bottom: 2px solid transparent;
+    border-image: linear-gradient(90deg, transparent 0%, var(--lol-gold) 50%, transparent 100%) 1;
+}
+
+.navbar-dark {
+    border-bottom-width: 2px;
+}
+
+.navbar-brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+    padding: var(--spacing-sm) 0;
+    position: relative;
+}
+
+.brand-text {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    filter: drop-shadow(0 0 15px rgba(200, 155, 60, 0.6));
+    position: relative;
+}
+
+.brand-text::before {
+    content: '◆';
+    position: absolute;
+    left: -20px;
+    color: var(--lol-gold);
+    font-size: 0.5em;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.7;
+}
+
+.brand-text::after {
+    content: '◆';
+    position: absolute;
+    right: -20px;
+    color: var(--lol-gold);
+    font-size: 0.5em;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.7;
+}
+
+.brand-subtext {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-top: 4px;
+}
+
+.navbar-nav {
+    align-items: center;
+}
+
+.nav-link {
+    color: var(--text-secondary) !important;
+    font-weight: 600;
+    transition: var(--transition-fast);
+    position: relative;
+    padding: 1rem 1.25rem !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.85rem;
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+.nav-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--gradient-gold);
+    transition: var(--transition-normal);
+    transform: translateX(-50%);
+    box-shadow: 0 0 10px rgba(200, 155, 60, 0.8);
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--gradient-gold);
+    transition: var(--transition-normal);
+    transform: translateX(-50%);
+    box-shadow: 0 0 10px rgba(200, 155, 60, 0.8);
+}
+
+.nav-link:hover {
+    color: var(--lol-gold) !important;
+    text-shadow: 0 0 10px rgba(200, 155, 60, 0.5);
+}
+
+.nav-link:hover::before,
+.nav-link:hover::after {
+    width: 80%;
+}
+
+.nav-link.active {
+    color: var(--lol-gold) !important;
+    text-shadow: 0 0 15px rgba(200, 155, 60, 0.7);
+}
+
+.nav-link.active::before,
+.nav-link.active::after {
+    width: 80%;
+}
+
+.admin-link {
+    color: var(--lol-purple) !important;
+    font-weight: 700;
+    background: rgba(157, 78, 221, 0.1);
+    border: 1px solid rgba(157, 78, 221, 0.3);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1.5rem !important;
+}
+
+.admin-link:hover {
+    background: rgba(157, 78, 221, 0.2);
+    border-color: var(--lol-purple);
+}
+
+.navbar-toggler {
+    border: 2px solid var(--lol-gold);
+    padding: 0.5rem;
+    background: rgba(200, 155, 60, 0.1);
+}
+
+.navbar-toggler:focus {
+    box-shadow: 0 0 0 0.2rem rgba(200, 155, 60, 0.5);
+}
+
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(200, 155, 60, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+@media (max-width: 991px) {
+    .navbar-collapse {
+        background: linear-gradient(135deg, rgba(15, 25, 35, 0.98) 0%, rgba(30, 35, 40, 0.98) 100%);
+        padding: var(--spacing-md);
+        margin-top: var(--spacing-sm);
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(200, 155, 60, 0.3);
+        box-shadow: var(--shadow-glow-gold);
+    }
+    
+    .nav-link::before,
+    .nav-link::after {
+        display: none;
+    }
+}
+
+/* ============================================
+   HERO SECTION - EPIC LOL CINEMATICS
+   ============================================ */
+
+.hero {
+    position: relative;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    background: var(--gradient-hero);
+    padding: var(--spacing-xxl) var(--spacing-md);
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(ellipse at 50% 0%, rgba(200, 155, 60, 0.2) 0%, transparent 60%),
+        radial-gradient(circle at 20% 80%, rgba(11, 198, 227, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(157, 78, 221, 0.12) 0%, transparent 50%);
+    z-index: 1;
+    animation: heroGlow 10s infinite alternate;
+}
+
+@keyframes heroGlow {
+    0% { opacity: 0.8; }
+    100% { opacity: 1; }
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l25.98 15v30L30 60 4.02 45V15z' fill='none' stroke='%23c89b3c' stroke-width='0.5' opacity='0.1'/%3E%3C/svg%3E");
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.3;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 10;
+    max-width: 1000px;
+}
+
+.hero h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 10vw, 6rem);
+    font-weight: 900;
+    margin-bottom: var(--spacing-lg);
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-transform: uppercase;
+    letter-spacing: 8px;
+    line-height: 1;
+    animation: heroTitle 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 0 30px rgba(200, 155, 60, 0.8)) drop-shadow(0 0 60px rgba(200, 155, 60, 0.4));
+    position: relative;
+}
+
+.hero h1::before,
+.hero h1::after {
+    content: '◆';
+    position: absolute;
+    font-size: 0.3em;
+    color: var(--lol-gold);
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.8;
+    animation: diamondPulse 2s infinite ease-in-out;
+}
+
+.hero h1::before {
+    left: -60px;
+}
+
+.hero h1::after {
+    right: -60px;
+}
+
+@keyframes heroTitle {
+    0% {
+        opacity: 0;
+        transform: translateY(50px) scale(0.9);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes diamondPulse {
+    0%, 100% {
+        opacity: 0.5;
+        transform: translateY(-50%) scale(1);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(-50%) scale(1.2);
+    }
+}
+
+.hero .lead {
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-xl);
+    animation: fadeInUp 1.5s ease-out 0.3s both;
+    max-width: 750px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.8;
+    font-weight: 500;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: var(--spacing-lg);
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeInUp 1.8s ease-out 0.6s both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Countdown - Epic Style */
+.countdown-section {
+    background: linear-gradient(180deg, rgba(10, 20, 40, 0.6) 0%, rgba(1, 10, 19, 0.8) 100%);
+    padding: var(--spacing-xl) 0;
+    border-top: 2px solid transparent;
+    border-bottom: 2px solid transparent;
+    border-image: linear-gradient(90deg, transparent 0%, var(--lol-gold) 20%, var(--lol-gold) 80%, transparent 100%) 1;
+    position: relative;
+}
+
+.countdown-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='30' height='30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M15 0l12.99 7.5v15L15 30 2.01 22.5v-15z' fill='none' stroke='%23c89b3c' stroke-width='0.5' opacity='0.05'/%3E%3C/svg%3E");
+    opacity: 0.5;
+}
+
+.countdown-container {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+}
+
+.countdown-item {
+    background: var(--gradient-card);
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-md);
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    min-width: 120px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    transition: var(--transition-normal);
+}
+
+.countdown-item::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: var(--gradient-gold);
+    z-index: -1;
+    opacity: 0;
+    transition: var(--transition-normal);
+    border-radius: var(--radius-md);
+}
+
+.countdown-item:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.countdown-item:hover::before {
+    opacity: 0.15;
+}
+
+.countdown-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    line-height: 1;
+    filter: drop-shadow(0 0 10px rgba(200, 155, 60, 0.5));
+}
+
+.countdown-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: var(--spacing-sm);
+}
+
+@media (max-width: 576px) {
+    .countdown-item {
+        min-width: 90px;
+        padding: var(--spacing-md);
+    }
+    
+    .countdown-number {
+        font-size: 2.2rem;
+    }
+}
+
+/* ============================================
+   BUTTONS - EPIC LOL STYLE WITH HEXAGONAL EFFECTS
+   ============================================ */
+
+.btn {
+    padding: 1rem 2.5rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-radius: var(--radius-sm);
+    transition: var(--transition-normal);
+    border: 2px solid transparent;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 1.1rem;
+    position: relative;
+    overflow: hidden;
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: var(--gradient-gold);
+    z-index: -1;
+    opacity: 0;
+    transition: var(--transition-normal);
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+
+.btn-primary {
+    background: var(--gradient-gold);
+    color: var(--dark-bg);
+    border-color: var(--lol-gold);
+    box-shadow: 0 4px 20px rgba(200, 155, 60, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    font-weight: 900;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-glow-gold);
+    color: var(--dark-bg);
+    border-color: var(--lol-gold-light);
+}
+
+.btn-primary::after {
+    opacity: 1;
+}
+
+.btn-outline-primary {
+    border: 2px solid var(--lol-gold);
+    color: var(--lol-gold);
+    background: transparent;
+    box-shadow: inset 0 0 20px rgba(200, 155, 60, 0.1);
+}
+
+.btn-outline-primary:hover {
+    background: var(--gradient-gold);
+    color: var(--dark-bg);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.btn-outline-light {
+    border: 2px solid var(--lol-blue);
+    color: var(--lol-blue);
+    background: transparent;
+    box-shadow: inset 0 0 20px rgba(11, 198, 227, 0.1);
+}
+
+.btn-outline-light:hover {
+    background: var(--lol-blue);
+    color: var(--dark-bg);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-glow-blue);
+}
+
+.btn-secondary {
+    background: var(--dark-bg-tertiary);
+    color: var(--text-primary);
+    border: 2px solid rgba(200, 155, 60, 0.3);
+}
+
+.btn-secondary:hover {
+    background: var(--dark-bg-card);
+    border-color: var(--lol-gold);
+    color: var(--text-primary);
+    box-shadow: 0 0 20px rgba(200, 155, 60, 0.3);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #00d9ff, #00ff88);
+    color: var(--dark-bg);
+    border-color: #00ff88;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #ffd700, #ff8c00);
+    color: var(--dark-bg);
+    border-color: #ffd700;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+    color: var(--text-primary);
+    border-color: #ff6b6b;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, var(--lol-purple), var(--lol-blue));
+    color: var(--text-primary);
+    border-color: var(--lol-purple);
+}
+
+.btn-sm {
+    padding: 0.6rem 1.5rem;
+    font-size: 0.95rem;
+}
+
+.btn-lg {
+    padding: 1.25rem 3rem;
+    font-size: 1.3rem;
+}
+
+@media (max-width: 576px) {
+    .btn {
+        padding: 0.875rem 2rem;
+        font-size: 1rem;
+    }
+}
+
+/* ============================================
+   CARDS - EPIC LOL HEXAGONAL DESIGN
+   ============================================ */
+
+.card {
+    background: var(--gradient-card);
+    border-radius: var(--radius-md);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    transition: var(--transition-normal);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    backdrop-filter: blur(10px);
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-gold);
+    opacity: 0;
+    transition: var(--transition-normal);
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    border-color: var(--lol-gold);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.card:hover::before {
+    opacity: 1;
+}
+
+.card-body {
+    padding: var(--spacing-lg);
+}
+
+.card-header {
+    background: linear-gradient(135deg, rgba(200, 155, 60, 0.2) 0%, rgba(11, 198, 227, 0.1) 100%);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-bottom: 2px solid rgba(200, 155, 60, 0.3);
+    font-family: 'Bebas Neue', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    color: var(--lol-gold);
+}
+
+.card-footer {
+    background: rgba(1, 10, 19, 0.5);
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-top: 1px solid rgba(200, 155, 60, 0.2);
+}
+
+.card-title {
+    margin-bottom: var(--spacing-sm);
+    color: var(--lol-gold);
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+.card-text {
+    color: var(--text-secondary);
+}
+
+/* Info Cards */
+.info-card {
+    background: var(--gradient-card);
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-md);
+    text-align: center;
+    transition: var(--transition-normal);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    backdrop-filter: blur(10px);
+    clip-path: polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.info-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(200, 155, 60, 0.1) 0%, transparent 70%);
+    transition: var(--transition-slow);
+    transform: scale(0);
+}
+
+.info-card:hover::before {
+    transform: scale(1);
+}
+
+.info-card:hover {
+    transform: translateY(-12px);
+    border-color: var(--lol-gold);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.info-icon {
+    font-size: 3.5rem;
+    margin-bottom: var(--spacing-md);
+    display: block;
+    filter: drop-shadow(0 0 15px rgba(200, 155, 60, 0.5));
+}
+
+.info-card h3 {
+    color: var(--lol-gold);
+    margin-bottom: var(--spacing-sm);
+    font-size: 2.5rem;
+    font-family: 'Bebas Neue', sans-serif;
+    text-shadow: 0 0 20px rgba(200, 155, 60, 0.5);
+}
+
+.info-card p {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* Content Card */
+.content-card {
+    background: var(--gradient-card);
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-md);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    box-shadow: var(--shadow-md);
+    margin-bottom: var(--spacing-lg);
+    backdrop-filter: blur(10px);
+}
+
+.content-card h2,
+.content-card h3 {
+    color: var(--lol-gold);
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 2px solid rgba(200, 155, 60, 0.3);
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+.content-card ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.content-card ul li {
+    padding: var(--spacing-xs) 0;
+    padding-left: var(--spacing-lg);
+    position: relative;
+    color: var(--text-secondary);
+}
+
+.content-card ul li::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    color: var(--lol-gold);
+    font-size: 0.8em;
+}
+
+.content-card ol {
+    padding-left: var(--spacing-lg);
+    color: var(--text-secondary);
+}
+
+.content-card ol li {
+    padding: var(--spacing-xs) 0;
+}
+
+/* News Cards - Epic LoL Style */
+.news-card {
+    background: var(--gradient-card);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--lol-gold);
+    transition: var(--transition-normal);
+    margin-bottom: var(--spacing-lg);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+.news-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--gradient-gold);
+    box-shadow: 0 0 15px rgba(200, 155, 60, 0.5);
+    transition: var(--transition-normal);
+}
+
+.news-card:hover {
+    transform: translateX(8px);
+    border-left-color: var(--lol-gold-light);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.news-card:hover::before {
+    width: 6px;
+}
+
+.news-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+    font-size: 0.9rem;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+.news-date {
+    color: var(--lol-gold);
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.news-author {
+    color: var(--text-muted);
+}
+
+.news-card h4, 
+.news-card h2 {
+    color: var(--lol-gold);
+    margin-bottom: var(--spacing-sm);
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+.news-content {
+    line-height: 1.8;
+    color: var(--text-secondary);
+}
+
+.news-excerpt {
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-md);
+}
+
+/* Team Cards - Epic LoL Style */
+.team-card {
+    background: var(--gradient-card);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: var(--transition-normal);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    clip-path: polygon(0 15px, 15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px));
+}
+
+.team-card::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: var(--gradient-gold);
+    z-index: -1;
+    opacity: 0;
+    transition: var(--transition-normal);
+    clip-path: polygon(0 15px, 15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px));
+}
+
+.team-card:hover {
+    transform: translateY(-12px);
+    box-shadow: var(--shadow-glow-gold);
+    border-color: var(--lol-gold);
+}
+
+.team-card:hover::before {
+    opacity: 0.15;
+}
+
+.team-header {
+    background: linear-gradient(135deg, rgba(200, 155, 60, 0.3) 0%, rgba(11, 198, 227, 0.2) 100%);
+    padding: var(--spacing-lg);
+    text-align: center;
+    border-bottom: 2px solid rgba(200, 155, 60, 0.3);
+}
+
+.team-header h3 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--lol-gold);
+    text-shadow: 0 0 15px rgba(200, 155, 60, 0.5);
+}
+
+.team-tag {
+    display: inline-block;
+    background: rgba(1, 10, 19, 0.6);
+    padding: 0.35rem 1rem;
+    border-radius: 20px;
+    margin-top: var(--spacing-xs);
+    font-size: 0.9rem;
+    border: 1px solid rgba(200, 155, 60, 0.3);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 1px;
+}
+
+.team-body {
+    padding: var(--spacing-lg);
+    flex-grow: 1;
+}
+
+.team-info {
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid rgba(200, 155, 60, 0.2);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.team-footer {
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-top: 1px solid rgba(200, 155, 60, 0.2);
+    background: rgba(1, 10, 19, 0.4);
+}
+
+/* Match Cards - Epic LoL Style */
+.match-card {
+    background: var(--gradient-card);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    transition: var(--transition-normal);
+    margin-bottom: var(--spacing-lg);
+    backdrop-filter: blur(10px);
+}
+
+.match-card:hover {
+    border-color: var(--lol-gold);
+    box-shadow: var(--shadow-glow-gold);
+    transform: translateY(-3px);
+}
+
+.match-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+.match-round {
+    font-weight: 700;
+    color: var(--lol-gold);
+    letter-spacing: 1px;
+}
+
+.match-body {
+    margin: var(--spacing-md) 0;
+}
+
+.match-team {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-md);
+    background: rgba(1, 10, 19, 0.5);
+    margin-bottom: var(--spacing-xs);
+    border-radius: var(--radius-sm);
+    transition: var(--transition-fast);
+    border-left: 3px solid transparent;
+}
+
+.match-team.winner {
+    background: rgba(200, 155, 60, 0.1);
+    border-left-color: var(--lol-gold);
+    box-shadow: inset 0 0 20px rgba(200, 155, 60, 0.1);
+}
+
+.team-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 1px;
+}
+
+.team-score {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--lol-gold);
+    font-family: 'Bebas Neue', sans-serif;
+    text-shadow: 0 0 10px rgba(200, 155, 60, 0.5);
+}
+
+.match-vs {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin: var(--spacing-xs) 0;
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+.match-footer {
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid rgba(200, 155, 60, 0.2);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.match-status {
+    display: inline-block;
+    padding: 0.35rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.match-status.scheduled {
+    background: rgba(157, 78, 221, 0.2);
+    color: var(--lol-purple);
+    border: 1px solid rgba(157, 78, 221, 0.4);
+}
+
+.match-status.completed {
+    background: rgba(200, 155, 60, 0.2);
+    color: var(--lol-gold);
+    border: 1px solid rgba(200, 155, 60, 0.4);
+}
+
+.match-status.in-progress {
+    background: rgba(255, 215, 0, 0.2);
+    color: #ffd700;
+    border: 1px solid rgba(255, 215, 0, 0.4);
+    animation: statusPulse 2s infinite;
+}
+
+@keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* Tournament Bracket - Epic Style */
+.bracket {
+    padding: var(--spacing-xl) 0;
+}
+
+.bracket-round {
+    margin-bottom: var(--spacing-xl);
+}
+
+.bracket-round h3 {
+    text-align: center;
+    color: var(--lol-gold);
+    margin-bottom: var(--spacing-lg);
+    font-family: 'Cinzel', serif;
+    text-shadow: 0 0 20px rgba(200, 155, 60, 0.5);
+}
+
+.bracket-match {
+    background: var(--gradient-card);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    transition: var(--transition-normal);
+}
+
+.bracket-match:hover {
+    border-color: var(--lol-gold);
+    box-shadow: var(--shadow-glow-gold);
+    transform: scale(1.02);
+}
+
+/* ============================================
+   FORMS - EPIC LOL STYLE
+   ============================================ */
+
+.form-control,
+.form-select {
+    background-color: rgba(1, 10, 19, 0.8);
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    color: var(--text-primary);
+    padding: 0.875rem 1.25rem;
+    border-radius: var(--radius-sm);
+    transition: var(--transition-fast);
+    font-family: 'Inter', sans-serif;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: rgba(10, 20, 40, 0.9);
+    border-color: var(--lol-gold);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.2), var(--shadow-glow-gold);
+    outline: 0;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.form-label {
+    color: var(--text-gold);
+    font-weight: 600;
+    margin-bottom: var(--spacing-xs);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.9rem;
+}
+
+.form-check-input {
+    background-color: rgba(1, 10, 19, 0.8);
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    width: 1.2em;
+    height: 1.2em;
+}
+
+.form-check-input:checked {
+    background-color: var(--lol-gold);
+    border-color: var(--lol-gold);
+    box-shadow: 0 0 10px rgba(200, 155, 60, 0.5);
+}
+
+.form-check-label {
+    color: var(--text-secondary);
+}
+
+.form-text {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-style: italic;
+}
+
+textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.invalid-feedback,
+.text-danger {
+    color: #ff6b6b !important;
+    font-weight: 500;
+}
+
+.valid-feedback {
+    color: #00ff88 !important;
+    font-weight: 500;
+}
+
+/* ============================================
+   TABLES - EPIC LOL STYLE
+   ============================================ */
+
+.table {
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-lg);
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table thead th {
+    background: linear-gradient(135deg, rgba(200, 155, 60, 0.2) 0%, rgba(11, 198, 227, 0.1) 100%);
+    color: var(--lol-gold);
+    border: none;
+    border-bottom: 2px solid var(--lol-gold);
+    padding: var(--spacing-md);
+    font-family: 'Bebas Neue', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 1rem;
+    letter-spacing: 1px;
+}
+
+.table tbody tr {
+    border-bottom: 1px solid rgba(200, 155, 60, 0.1);
+    transition: var(--transition-fast);
+    background: rgba(1, 10, 19, 0.3);
+}
+
+.table tbody tr:hover {
+    background: rgba(200, 155, 60, 0.05);
+    box-shadow: inset 0 0 20px rgba(200, 155, 60, 0.1);
+}
+
+.table td {
+    padding: var(--spacing-md);
+    vertical-align: middle;
+    border: none;
+}
+
+.table-dark {
+    background-color: var(--dark-bg-card);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+/* Badge - Epic Style */
+.badge {
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    font-family: 'Bebas Neue', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+}
+
+.badge.bg-success {
+    background: linear-gradient(135deg, #00d9ff, #00ff88) !important;
+    color: var(--dark-bg);
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+}
+
+.badge.bg-warning {
+    background: linear-gradient(135deg, #ffd700, #ff8c00) !important;
+    color: var(--dark-bg);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+.badge.bg-danger {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a6f) !important;
+    color: var(--text-primary);
+    box-shadow: 0 0 15px rgba(255, 107, 107, 0.3);
+}
+
+.badge.bg-info {
+    background: linear-gradient(135deg, var(--lol-purple), var(--lol-blue)) !important;
+    color: var(--text-primary);
+    box-shadow: 0 0 15px rgba(157, 78, 221, 0.3);
+}
+
+/* ============================================
+   FOOTER - EPIC LOL STYLE
+   ============================================ */
+
+footer {
+    background: linear-gradient(180deg, rgba(10, 20, 40, 0.95) 0%, rgba(1, 10, 19, 1) 100%);
+    border-top: 3px solid transparent;
+    border-image: linear-gradient(90deg, transparent 0%, var(--lol-gold) 50%, transparent 100%) 1;
+    padding: var(--spacing-xxl) 0 var(--spacing-lg);
+    margin-top: auto;
+    position: relative;
+}
+
+footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0l17.32 10v20L20 40 2.68 30V10z' fill='none' stroke='%23c89b3c' stroke-width='0.5' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+    position: relative;
+    z-index: 1;
+}
+
+.footer-section h5 {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--lol-gold);
+    margin-bottom: var(--spacing-md);
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(200, 155, 60, 0.3);
+}
+
+.footer-section p,
+.footer-section ul {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+
+.footer-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-section ul li {
+    margin-bottom: var(--spacing-xs);
+    position: relative;
+    padding-left: 1.2rem;
+}
+
+.footer-section ul li::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    color: var(--lol-gold);
+    font-size: 0.7em;
+    top: 0.3em;
+}
+
+.footer-section ul li a {
+    color: var(--text-secondary);
+    transition: var(--transition-fast);
+}
+
+.footer-section ul li a:hover {
+    color: var(--lol-gold);
+    padding-left: 5px;
+    text-shadow: 0 0 10px rgba(200, 155, 60, 0.5);
+}
+
+.footer-bottom {
+    text-align: center;
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid rgba(200, 155, 60, 0.2);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    position: relative;
+    z-index: 1;
+}
+
+.footer-bottom a {
+    color: var(--lol-gold);
+    margin: 0 var(--spacing-xs);
+}
+
+.disclaimer {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: var(--spacing-sm);
+    font-style: italic;
+    opacity: 0.7;
+}
+
+/* ============================================
+   ALERTS - EPIC LOL STYLE
+   ============================================ */
+
+.alert {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-lg);
+    border: 2px solid transparent;
+    position: relative;
+    backdrop-filter: blur(10px);
+    font-weight: 500;
+}
+
+.alert::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
+}
+
+.alert-success {
+    background: rgba(0, 255, 136, 0.1);
+    border-color: #00ff88;
+    color: #00ff88;
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+}
+
+.alert-danger {
+    background: rgba(255, 107, 107, 0.1);
+    border-color: #ff6b6b;
+    color: #ff6b6b;
+    box-shadow: 0 0 20px rgba(255, 107, 107, 0.2);
+}
+
+.alert-warning {
+    background: rgba(255, 215, 0, 0.1);
+    border-color: #ffd700;
+    color: #ffd700;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+}
+
+.alert-info {
+    background: rgba(200, 155, 60, 0.1);
+    border-color: var(--lol-gold);
+    color: var(--lol-gold);
+    box-shadow: 0 0 20px rgba(200, 155, 60, 0.2);
+}
+
+/* ============================================
+   ADMIN STYLES - EPIC LOL STYLE
+   ============================================ */
+
+.admin-header {
+    background: var(--gradient-card);
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-xl);
+    border: 2px solid rgba(157, 78, 221, 0.3);
+    border-left: 6px solid var(--lol-purple);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+.admin-header::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--lol-purple), var(--lol-blue));
+    box-shadow: 0 0 20px rgba(157, 78, 221, 0.6);
+}
+
+.admin-header h1 {
+    margin: 0;
+    color: var(--lol-purple);
+    font-family: 'Cinzel', serif;
+    text-shadow: 0 0 20px rgba(157, 78, 221, 0.5);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.stat-card {
+    background: var(--gradient-card);
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-md);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    text-align: center;
+    transition: var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-gold);
+    opacity: 0;
+    transition: var(--transition-normal);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--lol-gold);
+    box-shadow: var(--shadow-glow-gold);
+}
+
+.stat-card:hover::before {
+    opacity: 1;
+}
+
+.stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    line-height: 1;
+    filter: drop-shadow(0 0 15px rgba(200, 155, 60, 0.5));
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    margin-top: var(--spacing-sm);
+    font-family: 'Bebas Neue', sans-serif;
+}
+
+.login-container {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.login-card {
+    background: var(--gradient-card);
+    padding: var(--spacing-xxl);
+    border-radius: var(--radius-md);
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    max-width: 500px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    backdrop-filter: blur(15px);
+    clip-path: polygon(0 20px, 20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px));
+}
+
+.login-card::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: var(--gradient-gold);
+    z-index: -1;
+    opacity: 0.1;
+    clip-path: polygon(0 20px, 20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px));
+}
+
+.login-card h2 {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    background: var(--gradient-gold);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: var(--spacing-xl);
+    filter: drop-shadow(0 0 20px rgba(200, 155, 60, 0.5));
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+.text-cyan { color: var(--primary-cyan) !important; }
+.text-violet { color: var(--primary-violet) !important; }
+.text-blue { color: var(--primary-blue) !important; }
+.text-muted { color: var(--text-muted) !important; }
+
+.bg-dark-secondary { background-color: var(--dark-bg-secondary) !important; }
+.bg-dark-tertiary { background-color: var(--dark-bg-tertiary) !important; }
+.bg-dark-card { background-color: var(--dark-bg-card) !important; }
+
+.border-cyan { border-color: var(--primary-cyan) !important; }
+.border-violet { border-color: var(--primary-violet) !important; }
+
+.mb-section { margin-bottom: var(--spacing-xxl) !important; }
+.mt-section { margin-top: var(--spacing-xxl) !important; }
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 1200px) {
+    .container {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 992px) {
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.75rem; }
+    h3 { font-size: 1.5rem; }
+    
+    .hero {
+        min-height: 70vh;
+        padding: var(--spacing-xl) var(--spacing-md);
+    }
+    
+    .footer-content {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--spacing-lg);
+    }
+}
+
+@media (max-width: 768px) {
+    section {
+        padding: var(--spacing-xl) 0;
+    }
+    
+    .section-title h2 {
+        font-size: 2rem;
+    }
+    
+    .hero-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .hero-buttons .btn {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .info-card {
+        padding: var(--spacing-lg);
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .table {
+        font-size: 0.9rem;
+    }
+    
+    .table thead {
+        display: none;
+    }
+    
+    .table tr {
+        display: block;
+        margin-bottom: var(--spacing-md);
+        border: 1px solid rgba(0, 217, 255, 0.15);
+        border-radius: var(--radius-sm);
+    }
+    
+    .table td {
+        display: block;
+        text-align: right;
+        padding: var(--spacing-xs) var(--spacing-md);
+    }
+    
+    .table td::before {
+        content: attr(data-label);
+        float: left;
+        font-weight: 600;
+        color: var(--primary-cyan);
+    }
+}
+
+@media (max-width: 576px) {
+    h1 { font-size: 1.75rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
+    
+    .hero {
+        min-height: 60vh;
+    }
+    
+    .brand-text {
+        font-size: 1.25rem;
+    }
+    
+    .brand-subtext {
+        font-size: 0.6rem;
+        letter-spacing: 2px;
+    }
+    
+    .content-card,
+    .login-card {
+        padding: var(--spacing-lg);
+    }
+    
+    .footer-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (min-width: 320px) {
+    .container {
+        padding: 0 var(--spacing-sm);
+    }
+}
+
+/* ============================================
+   CUSTOM SCROLLBAR - EPIC LOL STYLE
+   ============================================ */
+
+::-webkit-scrollbar {
+    width: 14px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--dark-bg);
+    border-left: 1px solid rgba(200, 155, 60, 0.1);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(200, 155, 60, 0.3) 0%, rgba(200, 155, 60, 0.5) 100%);
+    border-radius: 0;
+    border-left: 2px solid var(--dark-bg);
+    border-right: 2px solid var(--dark-bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(200, 155, 60, 0.6) 0%, rgba(200, 155, 60, 0.8) 100%);
+    box-shadow: inset 0 0 10px rgba(200, 155, 60, 0.5);
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--lol-gold);
+    outline-offset: 3px;
+    box-shadow: 0 0 15px rgba(200, 155, 60, 0.5);
+}
+
+/* ============================================
+   UTILITY CLASSES - LOL STYLE
+   ============================================ */
+
+.text-gold { color: var(--lol-gold) !important; }
+.text-gold-light { color: var(--lol-gold-light) !important; }
+.text-blue { color: var(--lol-blue) !important; }
+.text-teal { color: var(--lol-teal) !important; }
+.text-purple { color: var(--lol-purple) !important; }
+.text-muted { color: var(--text-muted) !important; }
+
+.bg-dark-secondary { background-color: var(--dark-bg-secondary) !important; }
+.bg-dark-tertiary { background-color: var(--dark-bg-tertiary) !important; }
+.bg-dark-card { background: var(--gradient-card) !important; }
+
+.border-gold { border-color: var(--lol-gold) !important; }
+.border-blue { border-color: var(--lol-blue) !important; }
+
+.glow-gold { 
+    text-shadow: 0 0 20px rgba(200, 155, 60, 0.8);
+    filter: drop-shadow(0 0 10px rgba(200, 155, 60, 0.5));
+}
+
+.glow-blue {
+    text-shadow: 0 0 20px rgba(11, 198, 227, 0.8);
+    filter: drop-shadow(0 0 10px rgba(11, 198, 227, 0.5));
+}
+
+.hexagon-border {
+    clip-path: polygon(0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+.mb-section { margin-bottom: var(--spacing-xxl) !important; }
+.mt-section { margin-top: var(--spacing-xxl) !important; }
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+
+@media print {
+    body {
+        background: white;
+        color: black;
+    }
+    
+    .navbar,
+    .hex-background,
+    .glow-orb,
+    footer,
+    .btn,
+    .admin-link {
+        display: none;
+    }
+}

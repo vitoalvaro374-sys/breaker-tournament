@@ -1,0 +1,11 @@
+[phases.setup]
+nixPkgs = ["dotnet-sdk_8"]
+
+[phases.build]
+cmds = ["dotnet publish -c Release -o out"]
+
+[phases.deploy]
+cmds = ["cd out && dotnet BreakerTournament.dll"]
+
+[start]
+cmd = "cd out && dotnet BreakerTournament.dll"

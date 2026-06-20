@@ -1,0 +1,745 @@
+@{
+    ViewData["Title"] = "Home";
+    var tournament = ViewBag.Tournament as Tournament;
+    var recentNews = ViewBag.RecentNews as List<NewsArticle>;
+    var teamCount = ViewBag.TeamCount as int? ?? 0;
+    var upcomingMatches = ViewBag.UpcomingMatches as List<Match> ?? new List<Match>();
+}
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   EPIC HOMEPAGE - CHAMPIONSHIP EDITION
+   ═══════════════════════════════════════════════════════════ */
+
+/* Hero Section */
+.homepage-hero {
+    position: relative;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #010a13 0%, #0a1428 50%, #0f1923 100%);
+    overflow: hidden;
+    padding: 4rem 1rem;
+}
+
+.homepage-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(200, 155, 60, 0.08) 0%, transparent 50%);
+    animation: heroRotate 30s linear infinite;
+}
+
+@@keyframes heroRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.hero-glow-orb {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.15;
+    animation: orbFloat 20s ease-in-out infinite;
+}
+
+.hero-glow-orb.orb-1 {
+    top: 10%;
+    left: 10%;
+    background: linear-gradient(135deg, #c89b3c, #785a28);
+    animation-delay: 0s;
+}
+
+.hero-glow-orb.orb-2 {
+    bottom: 10%;
+    right: 10%;
+    background: linear-gradient(135deg, #0bc6e3, #0a1428);
+    animation-delay: 5s;
+}
+
+@@keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: translate(30px, -30px) scale(1.1); }
+    50% { transform: translate(-20px, 20px) scale(0.9); }
+    75% { transform: translate(20px, 30px) scale(1.05); }
+}
+
+.homepage-hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    max-width: 900px;
+}
+
+.homepage-hero-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 6rem;
+    letter-spacing: 0.3em;
+    background: linear-gradient(180deg, #f0e6d2 0%, #c89b3c 50%, #785a28 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 80px rgba(200, 155, 60, 0.6);
+    margin-bottom: 1.5rem;
+    animation: heroGlow 3s ease-in-out infinite;
+}
+
+@@keyframes heroGlow {
+    0%, 100% { filter: drop-shadow(0 0 30px rgba(200, 155, 60, 0.4)); }
+    50% { filter: drop-shadow(0 0 50px rgba(200, 155, 60, 0.7)); }
+}
+
+.homepage-hero-tagline {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.5rem;
+    color: #f0e6d2;
+    opacity: 0.9;
+    margin-bottom: 3rem;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+}
+
+.homepage-hero-buttons {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.homepage-hero-btn {
+    padding: 1rem 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.15em;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.homepage-hero-btn.btn-gold {
+    background: linear-gradient(135deg, #c89b3c, #785a28);
+    color: #0a1428;
+    border: 2px solid #c89b3c;
+    box-shadow: 0 4px 20px rgba(200, 155, 60, 0.4);
+}
+
+.homepage-hero-btn.btn-gold:hover {
+    box-shadow: 0 8px 30px rgba(200, 155, 60, 0.6);
+    transform: translateY(-3px);
+    border-color: #f0e6d2;
+}
+
+.homepage-hero-btn.btn-outline {
+    background: transparent;
+    color: #c89b3c;
+    border: 2px solid #c89b3c;
+}
+
+.homepage-hero-btn.btn-outline:hover {
+    background: rgba(200, 155, 60, 0.1);
+    box-shadow: 0 4px 20px rgba(200, 155, 60, 0.3);
+    transform: translateY(-3px);
+}
+
+/* Stats Section */
+.stats-section {
+    padding: 5rem 0;
+    background: linear-gradient(180deg, #0f1923 0%, #010a13 100%);
+    position: relative;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.8) 0%, rgba(15, 25, 35, 0.9) 100%);
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    border-radius: 12px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #c89b3c, transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.stat-card:hover {
+    border-color: #c89b3c;
+    box-shadow: 0 8px 30px rgba(200, 155, 60, 0.3);
+    transform: translateY(-5px);
+}
+
+.stat-card:hover::before {
+    opacity: 1;
+}
+
+.stat-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    filter: drop-shadow(0 0 20px rgba(200, 155, 60, 0.3));
+}
+
+.stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: #c89b3c;
+    text-shadow: 0 0 20px rgba(200, 155, 60, 0.5);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    color: #f0e6d2;
+    opacity: 0.7;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* Countdown Section */
+.countdown-epic {
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, rgba(10, 20, 40, 0.8), rgba(15, 25, 35, 0.9));
+    margin: 3rem auto;
+    max-width: 1000px;
+    border-radius: 16px;
+    border: 2px solid rgba(200, 155, 60, 0.3);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.countdown-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: #c89b3c;
+    text-align: center;
+    letter-spacing: 0.2em;
+    margin-bottom: 2rem;
+}
+
+.countdown-grid {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.countdown-box {
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(10, 20, 40, 0.9));
+    border: 2px solid rgba(200, 155, 60, 0.4);
+    border-radius: 12px;
+    padding: 2rem 2.5rem;
+    min-width: 140px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(200, 155, 60, 0.2);
+}
+
+.countdown-number {
+    display: block;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: #f0e6d2;
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(200, 155, 60, 0.6);
+}
+
+.countdown-label {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    color: rgba(240, 230, 210, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-top: 0.5rem;
+}
+
+/* Section Headers */
+.section-epic-header {
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+.section-epic-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 0.2em;
+    color: #c89b3c;
+    text-shadow: 0 0 30px rgba(200, 155, 60, 0.4);
+    margin-bottom: 0.5rem;
+}
+
+.section-epic-subtitle {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.1rem;
+    color: rgba(240, 230, 210, 0.6);
+    letter-spacing: 0.1em;
+}
+
+/* Upcoming Matches */
+.matches-section {
+    padding: 5rem 0;
+    background: linear-gradient(180deg, #010a13 0%, #0a1428 100%);
+}
+
+.matches-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    max-width: 1400px;
+    margin: 0 auto 3rem;
+    padding: 0 2rem;
+}
+
+.home-match-card {
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(15, 25, 35, 0.95));
+    border: 2px solid rgba(200, 155, 60, 0.25);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.home-match-card:hover {
+    border-color: #c89b3c;
+    box-shadow: 0 8px 30px rgba(200, 155, 60, 0.3);
+    transform: translateY(-5px);
+}
+
+.home-match-header {
+    padding: 0.8rem 1.5rem;
+    background: rgba(10, 20, 40, 0.6);
+    border-bottom: 1px solid rgba(200, 155, 60, 0.15);
+    display: flex;
+    justify-content: space-between;
+}
+
+.home-match-round {
+    font-family: 'Bebas Neue', sans-serif;
+    color: #c89b3c;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+}
+
+.home-match-time {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: rgba(240, 230, 210, 0.6);
+}
+
+.home-match-body {
+    padding: 2rem 1.5rem;
+}
+
+.home-match-team {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    background: rgba(15, 25, 35, 0.6);
+    border-radius: 6px;
+    margin: 0.5rem 0;
+}
+
+.home-team-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #f0e6d2;
+}
+
+.home-match-vs {
+    text-align: center;
+    padding: 0.5rem;
+    font-family: 'Bebas Neue', sans-serif;
+    color: rgba(200, 155, 60, 0.4);
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+}
+
+/* News Section */
+.news-section {
+    padding: 5rem 0;
+    background: linear-gradient(180deg, #0a1428 0%, #0f1923 100%);
+}
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+    max-width: 1400px;
+    margin: 0 auto 3rem;
+    padding: 0 2rem;
+}
+
+.home-news-card {
+    background: linear-gradient(135deg, rgba(30, 35, 40, 0.9), rgba(15, 25, 35, 0.95));
+    border: 2px solid rgba(200, 155, 60, 0.2);
+    border-radius: 10px;
+    padding: 2rem;
+    transition: all 0.3s ease;
+}
+
+.home-news-card:hover {
+    border-color: #c89b3c;
+    box-shadow: 0 8px 30px rgba(200, 155, 60, 0.3);
+    transform: translateY(-5px);
+}
+
+.home-news-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(200, 155, 60, 0.15);
+}
+
+.home-news-date,
+.home-news-author {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: rgba(200, 155, 60, 0.7);
+}
+
+.home-news-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: #f0e6d2;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+}
+
+.home-news-excerpt {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: rgba(240, 230, 210, 0.7);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.home-news-btn {
+    display: inline-block;
+    padding: 0.6rem 1.5rem;
+    background: transparent;
+    border: 2px solid #c89b3c;
+    color: #c89b3c;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.home-news-btn:hover {
+    background: rgba(200, 155, 60, 0.1);
+    box-shadow: 0 4px 15px rgba(200, 155, 60, 0.3);
+    transform: translateX(5px);
+}
+
+/* CTA Button */
+.cta-center {
+    text-align: center;
+    margin-top: 3rem;
+}
+
+.cta-btn {
+    display: inline-block;
+    padding: 1.2rem 3rem;
+    background: linear-gradient(135deg, #c89b3c, #785a28);
+    color: #0a1428;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    border-radius: 8px;
+    text-decoration: none;
+    border: 2px solid #c89b3c;
+    box-shadow: 0 6px 25px rgba(200, 155, 60, 0.4);
+    transition: all 0.3s ease;
+}
+
+.cta-btn:hover {
+    box-shadow: 0 10px 35px rgba(200, 155, 60, 0.6);
+    transform: translateY(-3px);
+    border-color: #f0e6d2;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .homepage-hero-logo {
+        font-size: 3.5rem;
+        letter-spacing: 0.2em;
+    }
+    
+    .homepage-hero-tagline {
+        font-size: 1.1rem;
+    }
+    
+    .section-epic-title {
+        font-size: 2rem;
+    }
+    
+    .matches-grid,
+    .news-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<!-- Hero Section -->
+<section class="homepage-hero">
+    <div class="hero-glow-orb orb-1"></div>
+    <div class="hero-glow-orb orb-2"></div>
+    
+    <div class="homepage-hero-content">
+        <h1 class="homepage-hero-logo">BREAKER TOURNAMENT</h1>
+        <p class="homepage-hero-tagline">Wo Legenden geboren werden – Deutschlands epischstes League of Legends Turnier</p>
+        <div class="homepage-hero-buttons">
+            @if (tournament != null && tournament.RegistrationOpen)
+            {
+                <a href="/Teams/Register" class="homepage-hero-btn btn-gold">Team anmelden</a>
+            }
+            <a href="/Matches/Bracket" class="homepage-hero-btn btn-outline">Turnierbaum ansehen</a>
+        </div>
+    </div>
+</section>
+
+<!-- Spieler-Suche Widget -->
+<section style="padding: 2rem 0; background: rgba(0,0,0,0.2);">
+    <div class="container">
+        @await Html.PartialAsync("_PlayerSearchWidget")
+    </div>
+</section>
+
+<!-- Stats Overview -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-number">@teamCount</div>
+                <div class="stat-label">Angemeldete Teams</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-number">@(tournament?.MaxTeams ?? 0)</div>
+                <div class="stat-label">Maximale Teams</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎮</div>
+                <div class="stat-number">@upcomingMatches.Count</div>
+                <div class="stat-label">Anstehende Spiele</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-number">@(tournament?.StartDate.ToString("dd.MM") ?? "TBA")</div>
+                <div class="stat-label">Turnierstart</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Countdown Section -->
+@if (tournament != null)
+{
+    <section class="stats-section" style="padding: 3rem 0;">
+        <div class="container">
+            <div class="countdown-epic">
+                <div class="countdown-title">Turnierstart in:</div>
+                <div class="countdown-grid" id="countdown">
+                    <div class="countdown-box">
+                        <span class="countdown-number" id="days">00</span>
+                        <span class="countdown-label">Tage</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-number" id="hours">00</span>
+                        <span class="countdown-label">Stunden</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-number" id="minutes">00</span>
+                        <span class="countdown-label">Minuten</span>
+                    </div>
+                    <div class="countdown-box">
+                        <span class="countdown-number" id="seconds">00</span>
+                        <span class="countdown-label">Sekunden</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Countdown Timer
+        const tournamentDate = new Date('@tournament.StartDate.ToString("yyyy-MM-ddTHH:mm:ss")').getTime();
+        
+        const updateCountdown = () => {
+            const now = new Date().getTime();
+            const distance = tournamentDate - now;
+            
+            if (distance < 0) {
+                document.getElementById('countdown').innerHTML = '<div class="countdown-title" style="color: #00ffcc;">⚡ TURNIER LÄUFT! ⚡</div>';
+                return;
+            }
+            
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        };
+        
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+}
+
+<!-- Upcoming Matches -->
+@if (upcomingMatches.Any())
+{
+    <section class="matches-section">
+        <div class="container">
+            <div class="section-epic-header">
+                <h2 class="section-epic-title">Nächste Matches</h2>
+                <p class="section-epic-subtitle">Verpasse keine spannenden Begegnungen</p>
+            </div>
+
+            <div class="matches-grid">
+                @foreach (var match in upcomingMatches.Take(3))
+                {
+                    <div class="home-match-card">
+                        <div class="home-match-header">
+                            <span class="home-match-round">@match.Round</span>
+                            <span class="home-match-time">📅 @match.ScheduledTime?.ToString("dd.MM.yyyy • HH:mm")</span>
+                        </div>
+                        <div class="home-match-body">
+                            <div class="home-match-team">
+                                <span class="home-team-name">@(match.Team1?.TeamName ?? "TBD")</span>
+                            </div>
+                            <div class="home-match-vs">VS</div>
+                            <div class="home-match-team">
+                                <span class="home-team-name">@(match.Team2?.TeamName ?? "TBD")</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="cta-center">
+                <a href="/Matches/Schedule" class="cta-btn">Vollständiger Spielplan</a>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- Recent News -->
+@if (recentNews != null && recentNews.Any())
+{
+    <section class="news-section">
+        <div class="container">
+            <div class="section-epic-header">
+                <h2 class="section-epic-title">Aktuelle News</h2>
+                <p class="section-epic-subtitle">Bleib auf dem Laufenden</p>
+            </div>
+
+            <div class="news-grid">
+                @foreach (var news in recentNews.Take(3))
+                {
+                    <div class="home-news-card">
+                        <div class="home-news-meta">
+                            <span class="home-news-date">📅 @news.PublishedAt.ToString("dd.MM.yyyy")</span>
+                            <span class="home-news-author">✍️ @news.Author</span>
+                        </div>
+                        <h3 class="home-news-title">@news.Title</h3>
+                        <p class="home-news-excerpt">@(news.Content.Length > 150 ? news.Content.Substring(0, 150) + "..." : news.Content)</p>
+                        <a href="/News/Details/@news.Id" class="home-news-btn">Weiterlesen →</a>
+                    </div>
+                }
+            </div>
+
+            <div class="cta-center">
+                <a href="/News" class="cta-btn">Alle News anzeigen</a>
+            </div>
+        </div>
+    </section>
+}
+}
+
+<!-- Tournament Timeline -->
+<section style="padding: 4rem 0; background: var(--dark-bg-secondary);">
+    <div class="container">
+        <div class="section-title">
+            <h2>Turnierablauf</h2>
+            <p>So läuft das Breaker Tournament ab</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="content-card">
+                    <h3>1. Anmeldung</h3>
+                    <p>Teams registrieren sich über das Anmeldeformular. Die Anmeldung ist kostenlos und bis zum @(tournament?.StartDate.AddDays(-3).ToString("dd.MM.yyyy") ?? "TBD") geöffnet.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="content-card">
+                    <h3>2. Gruppenphase</h3>
+                    <p>Die Teams werden in Gruppen eingeteilt. Jedes Team spielt gegen jeden in seiner Gruppe. Die besten Teams qualifizieren sich.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="content-card">
+                    <h3>3. Playoffs</h3>
+                    <p>Im K.O.-System kämpfen die qualifizierten Teams um den Einzug ins Finale. Jedes Spiel ist Best of 3.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="content-card">
+                    <h3>4. Finale</h3>
+                    <p>Die beiden besten Teams treten im großen Finale an. Best of 5 entscheidet über den Turniersieger!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+@if (tournament != null && tournament.RegistrationOpen)
+{
+    <section style="padding: 4rem 0; background: var(--dark-bg); text-align: center;">
+        <div class="container">
+            <h2 class="mb-4">Bereit für die Challenge?</h2>
+            <p class="lead mb-4" style="max-width: 700px; margin: 0 auto;">Melde dein Team jetzt an und sichere dir einen Platz im größten League of Legends Turnier des Jahres!</p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="/Teams/Register" class="btn btn-primary btn-lg">Jetzt Team anmelden</a>
+                <a href="/Home/Rules" class="btn btn-outline-primary btn-lg">Regeln ansehen</a>
+            </div>
+        </div>
+    </section>
+}

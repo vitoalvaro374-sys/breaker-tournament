@@ -1,0 +1,79 @@
+@model Match
+@{
+    ViewData["Title"] = "Match erstellen";
+    var teams = ViewBag.Teams as List<Team> ?? new List<Team>();
+    var tournaments = ViewBag.Tournaments as List<Tournament> ?? new List<Tournament>();
+}
+
+<div class="container py-5">
+    <h1 class="mb-4">Neues Match erstellen</h1>
+    <a href="/Admin/Matches" class="btn btn-secondary mb-3">← Zurück</a>
+    
+    <div class="content-card">
+        <form method="post" asp-action="CreateMatch">
+            <div class="mb-3">
+                <label asp-for="TournamentId" class="form-label">Turnier</label>
+                <select asp-for="TournamentId" class="form-select">
+                    @foreach (var tournament in tournaments)
+                    {
+                        <option value="@tournament.Id">@tournament.Name</option>
+                    }
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Round" class="form-label">Runde</label>
+                <input asp-for="Round" class="form-control" placeholder="z.B. Achtelfinale" />
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Team1Id" class="form-label">Team 1</label>
+                    <select asp-for="Team1Id" class="form-select">
+                        <option value="">TBD</option>
+                        @foreach (var team in teams)
+                        {
+                            <option value="@team.Id">@team.TeamName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Team2Id" class="form-label">Team 2</label>
+                    <select asp-for="Team2Id" class="form-select">
+                        <option value="">TBD</option>
+                        @foreach (var team in teams)
+                        {
+                            <option value="@team.Id">@team.TeamName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="ScheduledTime" class="form-label">Startzeit</label>
+                <input asp-for="ScheduledTime" class="form-control" type="datetime-local" />
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="BestOf" class="form-label">Best of</label>
+                <select asp-for="BestOf" class="form-select">
+                    <option value="1">Bo1</option>
+                    <option value="3" selected>Bo3</option>
+                    <option value="5">Bo5</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label">Status</label>
+                <select asp-for="Status" class="form-select">
+                    <option value="0">Geplant</option>
+                    <option value="1">Laufend</option>
+                    <option value="2">Abgeschlossen</option>
+                    <option value="3">Abgesagt</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Match erstellen</button>
+        </form>
+    </div>
+</div>

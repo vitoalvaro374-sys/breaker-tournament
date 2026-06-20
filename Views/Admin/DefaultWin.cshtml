@@ -1,0 +1,143 @@
+@model BreakerTournament.ViewModels.DefaultWinViewModel
+@{
+    ViewData["Title"] = "Default Win vergeben";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Default Win vergeben
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <h5 class="alert-heading"><i class="bi bi-shield-lock"></i> Administrator-Aktion</h5>
+                        <p>
+                            <strong>Warnung:</strong> Diese Aktion beendet das Match und vergibt einen Default Win.
+                            Dies kann nicht rückgängig gemacht werden!
+                        </p>
+                        <hr>
+                        <p class="mb-0">
+                            Nur Administratoren dürfen Default Wins vergeben. Diese Aktion sollte nur verwendet werden,
+                            wenn ein Team nicht erschienen ist oder aus anderen zwingenden Gründen disqualifiziert werden muss.
+                        </p>
+                    </div>
+
+                    <h5 class="mb-3">Match-Informationen</h5>
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <div class="row text-center align-items-center">
+                                <div class="col-md-5">
+                                    <h4>@Model.Team1Name</h4>
+                                    <p class="text-muted mb-0">Team 1</p>
+                                </div>
+                                <div class="col-md-2">
+                                    <h5 class="text-muted mb-0">VS</h5>
+                                    <small class="text-muted">@Model.Round</small>
+                                </div>
+                                <div class="col-md-5">
+                                    <h4>@Model.Team2Name</h4>
+                                    <p class="text-muted mb-0">Team 2</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="ConfirmDefaultWin" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="matchId" value="@Model.MatchId" />
+
+                        <div class="mb-4">
+                            <label for="winnerTeamId" class="form-label">
+                                <strong>Gewinner-Team auswählen *</strong>
+                            </label>
+                            <select name="winnerTeamId" id="winnerTeamId" class="form-select form-select-lg" required>
+                                <option value="">-- Bitte wählen --</option>
+                                <option value="@Model.Team1Id">@Model.Team1Name (Team 1)</option>
+                                <option value="@Model.Team2Id">@Model.Team2Name (Team 2)</option>
+                            </select>
+                            <div class="form-text">
+                                Das ausgewählte Team erhält den Sieg mit @Model.WinnerScore:@Model.LoserScore
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="reason" class="form-label">
+                                <strong>Begründung *</strong>
+                            </label>
+                            <textarea name="reason" id="reason" class="form-control" rows="5" 
+                                      placeholder="Bitte geben Sie eine ausführliche Begründung für den Default Win an (z.B. 'Team XYZ ist nicht erschienen und hat nicht auf Kontaktversuche reagiert.')"
+                                      required></textarea>
+                            <div class="form-text">
+                                Die Begründung wird im Audit-Log gespeichert und kann nicht geändert werden.
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6><i class="bi bi-info-circle-fill"></i> Auswirkungen dieser Aktion:</h6>
+                            <ul class="mb-0">
+                                <li>Das Match wird als <strong>Abgeschlossen</strong> markiert</li>
+                                <li>Das Ergebnis wird auf <strong>@Model.WinnerScore:@Model.LoserScore</strong> gesetzt</li>
+                                <li>Der Turnierbaum wird aktualisiert (falls vorhanden)</li>
+                                <li>Die Aktion wird im <strong>Audit-Log</strong> protokolliert</li>
+                                <li>Das verlierende Team erhält einen <strong>Verlust</strong> in der Statistik</li>
+                            </ul>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input type="checkbox" id="confirmAction" class="form-check-input" required />
+                            <label for="confirmAction" class="form-check-label">
+                                <strong>Ich bestätige, dass ich diese Entscheidung verstehe und dass sie nicht rückgängig gemacht werden kann.</strong>
+                            </label>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg" id="submitBtn" disabled>
+                                <i class="bi bi-trophy"></i> Default Win vergeben
+                            </button>
+                            <a asp-action="CheckInDetail" asp-route-id="@Model.MatchId" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Abbrechen
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('confirmAction').addEventListener('change', function() {
+            document.getElementById('submitBtn').disabled = !this.checked;
+        });
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+            var winner = document.getElementById('winnerTeamId');
+            var reason = document.getElementById('reason');
+            
+            if (!winner.value) {
+                alert('Bitte wählen Sie ein Gewinner-Team aus.');
+                e.preventDefault();
+                return false;
+            }
+
+            if (!reason.value || reason.value.trim().length < 10) {
+                alert('Bitte geben Sie eine ausführliche Begründung an (mindestens 10 Zeichen).');
+                e.preventDefault();
+                return false;
+            }
+
+            var teamName = winner.options[winner.selectedIndex].text;
+            var confirmMsg = `Sind Sie sicher, dass Sie einen Default Win für ${teamName} vergeben möchten?\n\nDiese Aktion kann NICHT rückgängig gemacht werden!\n\nBegründung: ${reason.value}`;
+            
+            if (!confirm(confirmMsg)) {
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
+}

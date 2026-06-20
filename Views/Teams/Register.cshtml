@@ -1,0 +1,440 @@
+@model BreakerTournament.ViewModels.TeamRegistrationViewModel
+@{
+    ViewData["Title"] = "Team-Anmeldung";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="content-card">
+                <h1 class="text-center mb-4">
+                    <i class="bi bi-shield-fill-check me-2"></i>
+                    Team-Anmeldung
+                </h1>
+                <p class="text-center text-muted mb-5">
+                    Registriere dein Team für das Breaker Tournament 2026. Nach der Anmeldung wird dein Team von unserem Team überprüft.
+                </p>
+
+                <form asp-action="Register" method="post" enctype="multipart/form-data" id="teamRegistrationForm">
+                    @Html.AntiForgeryToken()
+                    
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <!-- Team-Informationen -->
+                    <section class="mb-5">
+                        <h3 class="section-title mb-4">
+                            <span class="title-icon">1</span>
+                            Team-Informationen
+                        </h3>
+
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label asp-for="TeamName" class="form-label"></label>
+                                    <input asp-for="TeamName" class="form-control" placeholder="z.B. Phoenix Rising" required />
+                                    <span asp-validation-for="TeamName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label asp-for="Tag" class="form-label"></label>
+                                    <input asp-for="Tag" class="form-control" placeholder="z.B. PHX" maxlength="10" required style="text-transform: uppercase;" />
+                                    <span asp-validation-for="Tag" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label asp-for="Description" class="form-label"></label>
+                            <textarea asp-for="Description" class="form-control" rows="4" 
+                                      placeholder="Beschreibe dein Team: Spielstil, Erfahrung, Ziele..." required></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label asp-for="TeamLogo" class="form-label"></label>
+                            <input asp-for="TeamLogo" type="file" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" />
+                            <div class="form-text">Optional. Erlaubte Formate: JPG, PNG, GIF, WEBP. Max. 5 MB.</div>
+                            <span asp-validation-for="TeamLogo" class="text-danger"></span>
+                        </div>
+                    </section>
+
+                    <!-- Captain-Informationen -->
+                    <section class="mb-5">
+                        <h3 class="section-title mb-4">
+                            <span class="title-icon">2</span>
+                            Captain-Informationen
+                        </h3>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="CaptainName" class="form-label"></label>
+                                    <input asp-for="CaptainName" class="form-control" placeholder="Vor- und Nachname" required />
+                                    <span asp-validation-for="CaptainName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="CaptainEmail" class="form-label"></label>
+                                    <input asp-for="CaptainEmail" type="email" class="form-control" 
+                                           placeholder="captain@beispiel.de" required />
+                                    <span asp-validation-for="CaptainEmail" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label asp-for="CaptainDiscord" class="form-label"></label>
+                            <input asp-for="CaptainDiscord" class="form-control" 
+                                   placeholder="z.B. captain#1234" required />
+                            <span asp-validation-for="CaptainDiscord" class="text-danger"></span>
+                        </div>
+                    </section>
+
+                    <!-- Hauptspieler -->
+                    <section class="mb-5">
+                        <h3 class="section-title mb-4">
+                            <span class="title-icon">3</span>
+                            Hauptspieler (5 erforderlich)
+                        </h3>
+
+                        @for (int i = 0; i < 5; i++)
+                        {
+                            <div class="player-card mb-3">
+                                <h5 class="mb-3">Spieler @(i + 1)</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label asp-for="MainPlayers[i].DisplayName" class="form-label"></label>
+                                            <input asp-for="MainPlayers[i].DisplayName" class="form-control" 
+                                                   placeholder="Anzeigename" required />
+                                            <span asp-validation-for="MainPlayers[i].DisplayName" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label asp-for="MainPlayers[i].RiotId" class="form-label"></label>
+                                            <input asp-for="MainPlayers[i].RiotId" class="form-control" 
+                                                   placeholder="Name#Tag" required pattern=".+#.+" />
+                                            <span asp-validation-for="MainPlayers[i].RiotId" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label asp-for="MainPlayers[i].Position" class="form-label"></label>
+                                            <select asp-for="MainPlayers[i].Position" asp-items="Html.GetEnumSelectList<BreakerTournament.Models.PlayerPosition>()" class="form-select" required>
+                                                <option value="">Wählen...</option>
+                                            </select>
+                                            <span asp-validation-for="MainPlayers[i].Position" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input asp-for="MainPlayers[i].IsSubstitute" type="hidden" value="false" />
+                            </div>
+                        }
+                    </section>
+
+                    <!-- Ersatzspieler -->
+                    <section class="mb-5">
+                        <h3 class="section-title mb-4">
+                            <span class="title-icon">4</span>
+                            Ersatzspieler (optional, max. 2)
+                        </h3>
+
+                        <div id="substitutePlayers">
+                            <!-- Ersatzspieler werden dynamisch hinzugefügt -->
+                        </div>
+
+                        <button type="button" class="btn btn-outline-primary" id="addSubstituteBtn">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Ersatzspieler hinzufügen
+                        </button>
+                    </section>
+
+                    <!-- Zustimmungen -->
+                    <section class="mb-5">
+                        <h3 class="section-title mb-4">
+                            <span class="title-icon">5</span>
+                            Zustimmungen
+                        </h3>
+
+                        <div class="form-check mb-3">
+                            <input asp-for="AcceptRules" class="form-check-input" type="checkbox" required />
+                            <label asp-for="AcceptRules" class="form-check-label">
+                                Ich habe die <a asp-controller="Home" asp-action="Rules" target="_blank">Turnierregeln</a> gelesen und stimme diesen zu. <span class="text-danger">*</span>
+                            </label>
+                            <span asp-validation-for="AcceptRules" class="text-danger d-block"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input asp-for="AcceptPrivacy" class="form-check-input" type="checkbox" required />
+                            <label asp-for="AcceptPrivacy" class="form-check-label">
+                                Ich stimme der <a href="#" target="_blank">Datenschutzerklärung</a> zu. <span class="text-danger">*</span>
+                            </label>
+                            <span asp-validation-for="AcceptPrivacy" class="text-danger d-block"></span>
+                        </div>
+                    </section>
+
+                    <!-- Submit-Button -->
+                    <div class="text-center pt-4">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-send-fill me-2"></i>
+                            Team anmelden
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    
+    <script>
+        let substituteCount = 0;
+        const maxSubstitutes = 2;
+
+        document.getElementById('addSubstituteBtn').addEventListener('click', function() {
+            if (substituteCount >= maxSubstitutes) {
+                alert('Maximal 2 Ersatzspieler erlaubt.');
+                return;
+            }
+
+            const container = document.getElementById('substitutePlayers');
+            const index = substituteCount;
+
+            const playerCard = document.createElement('div');
+            playerCard.className = 'player-card mb-3';
+            playerCard.id = `substitute-${index}`;
+            playerCard.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>Ersatzspieler ${index + 1}</h5>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeSubstitute(${index})">
+                        <i class="bi bi-trash"></i> Entfernen
+                    </button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">Anzeigename</label>
+                            <input name="SubstitutePlayers[${index}].DisplayName" class="form-control" 
+                                   placeholder="Anzeigename" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">Riot-ID</label>
+                            <input name="SubstitutePlayers[${index}].RiotId" class="form-control" 
+                                   placeholder="Name#Tag" pattern=".+#.+" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="form-label">Position</label>
+                            <select name="SubstitutePlayers[${index}].Position" class="form-select">
+                                <option value="">Wählen...</option>
+                                <option value="0">Top</option>
+                                <option value="1">Jungle</option>
+                                <option value="2">Mid</option>
+                                <option value="3">ADC</option>
+                                <option value="4">Support</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <input name="SubstitutePlayers[${index}].IsSubstitute" type="hidden" value="true" />
+            `;
+
+            container.appendChild(playerCard);
+            substituteCount++;
+
+            if (substituteCount >= maxSubstitutes) {
+                document.getElementById('addSubstituteBtn').disabled = true;
+            }
+        });
+
+        function removeSubstitute(index) {
+            const element = document.getElementById(`substitute-${index}`);
+            if (element) {
+                element.remove();
+                substituteCount--;
+                document.getElementById('addSubstituteBtn').disabled = false;
+                
+                // Nummerierung aktualisieren
+                const remaining = document.querySelectorAll('#substitutePlayers .player-card');
+                remaining.forEach((card, i) => {
+                    const title = card.querySelector('h5');
+                    if (title) {
+                        title.textContent = `Ersatzspieler ${i + 1}`;
+                    }
+                });
+            }
+        }
+
+        // Clientseitige Riot-ID Validierung
+        document.getElementById('teamRegistrationForm').addEventListener('submit', function(e) {
+            const riotIds = [];
+            const inputs = document.querySelectorAll('input[name*="RiotId"]');
+            
+            inputs.forEach(input => {
+                const value = input.value.trim();
+                if (value) {
+                    riotIds.push(value.toLowerCase());
+                }
+            });
+
+            // Prüfe auf Duplikate
+            const duplicates = riotIds.filter((item, index) => riotIds.indexOf(item) !== index);
+            
+            if (duplicates.length > 0) {
+                e.preventDefault();
+                alert('Riot-IDs dürfen innerhalb des Teams nicht doppelt vorkommen!');
+                return false;
+            }
+
+            // Prüfe Riot-ID Format
+            let invalidFormat = false;
+            inputs.forEach(input => {
+                const value = input.value.trim();
+                if (value && !value.includes('#')) {
+                    invalidFormat = true;
+                    input.classList.add('is-invalid');
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+            });
+
+            if (invalidFormat) {
+                e.preventDefault();
+                alert('Riot-IDs müssen im Format "Name#Tag" sein (z.B. Spieler#EUW1).');
+                return false;
+            }
+        });
+
+        // Dateigrößen-Validierung
+        document.querySelector('input[name="TeamLogo"]')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.size > 5 * 1024 * 1024) {
+                alert('Die Datei ist zu groß. Maximale Größe: 5 MB.');
+                e.target.value = '';
+            }
+        });
+    </script>
+}
+
+<style>
+    .section-title {
+        color: var(--primary-cyan);
+        font-size: 1.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid rgba(0, 217, 255, 0.2);
+    }
+
+    .title-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        background: linear-gradient(135deg, var(--primary-cyan), var(--primary-violet));
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: white;
+    }
+
+    .player-card {
+        background: rgba(20, 27, 61, 0.5);
+        border: 1px solid rgba(0, 217, 255, 0.2);
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .player-card:hover {
+        border-color: var(--primary-cyan);
+        box-shadow: 0 0 20px rgba(0, 217, 255, 0.2);
+    }
+
+    .player-card h5 {
+        color: var(--primary-cyan);
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .form-label {
+        color: var(--text-light);
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+        background: rgba(10, 14, 39, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--text-primary);
+        padding: 0.75rem 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background: rgba(10, 14, 39, 0.9);
+        border-color: var(--primary-cyan);
+        box-shadow: 0 0 0 0.2rem rgba(0, 217, 255, 0.25);
+        color: var(--text-primary);
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0.125rem;
+        cursor: pointer;
+        background-color: rgba(10, 14, 39, 0.8);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary-cyan);
+        border-color: var(--primary-cyan);
+    }
+
+    .form-check-label {
+        color: var(--text-light);
+        margin-left: 0.5rem;
+        cursor: pointer;
+    }
+
+    .form-text {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+
+    .alert-danger {
+        background: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        color: #ff6b6b;
+        border-radius: var(--border-radius);
+    }
+
+    .text-danger {
+        color: #ff6b6b !important;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .is-invalid {
+        border-color: #dc3545 !important;
+    }
+</style>

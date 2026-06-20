@@ -1,0 +1,133 @@
+@model BreakerTournament.ViewModels.CheckInErrorViewModel
+@{
+    ViewData["Title"] = Model.ErrorTitle ?? "Fehler";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow text-center">
+                <div class="card-body p-5">
+                    @switch (Model.ErrorType)
+                    {
+                        case BreakerTournament.ViewModels.CheckInErrorType.ExpiredToken:
+                            <div class="error-icon mb-4">
+                                <i class="bi bi-hourglass-bottom text-warning" style="font-size: 5rem;"></i>
+                            </div>
+                            <h2 class="text-warning mb-3">@Model.ErrorTitle</h2>
+                            break;
+
+                        case BreakerTournament.ViewModels.CheckInErrorType.UsedToken:
+                            <div class="error-icon mb-4">
+                                <i class="bi bi-check-circle text-info" style="font-size: 5rem;"></i>
+                            </div>
+                            <h2 class="text-info mb-3">@Model.ErrorTitle</h2>
+                            break;
+
+                        case BreakerTournament.ViewModels.CheckInErrorType.RevokedToken:
+                            <div class="error-icon mb-4">
+                                <i class="bi bi-slash-circle text-danger" style="font-size: 5rem;"></i>
+                            </div>
+                            <h2 class="text-danger mb-3">@Model.ErrorTitle</h2>
+                            break;
+
+                        default:
+                            <div class="error-icon mb-4">
+                                <i class="bi bi-exclamation-triangle text-danger" style="font-size: 5rem;"></i>
+                            </div>
+                            <h2 class="text-danger mb-3">@Model.ErrorTitle</h2>
+                            break;
+                    }
+
+                    <p class="lead mb-4">@Model.ErrorMessage</p>
+
+                    @if (Model.ErrorType == BreakerTournament.ViewModels.CheckInErrorType.ExpiredToken || 
+                         Model.ErrorType == BreakerTournament.ViewModels.CheckInErrorType.RevokedToken)
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Was nun?</strong>
+                            <p class="mb-0">
+                                Bitte kontaktieren Sie einen Tournament-Administrator, 
+                                um ein neues Check-in-Token zu erhalten.
+                            </p>
+                        </div>
+                    }
+                    else if (Model.ErrorType == BreakerTournament.ViewModels.CheckInErrorType.UsedToken)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i>
+                            <p class="mb-0">
+                                Ihr Team ist bereits eingecheckt. 
+                                Sie müssen nichts weiter tun.
+                            </p>
+                        </div>
+                    }
+                    else if (Model.ErrorType == BreakerTournament.ViewModels.CheckInErrorType.WindowClosed)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <p class="mb-0">
+                                Das Check-in-Zeitfenster ist abgelaufen. 
+                                Bitte kontaktieren Sie umgehend einen Administrator.
+                            </p>
+                        </div>
+                    }
+                    else if (Model.ErrorType == BreakerTournament.ViewModels.CheckInErrorType.InvalidToken)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-shield-exclamation"></i>
+                            <p class="mb-0">
+                                Der verwendete Link ist ungültig. 
+                                Stellen Sie sicher, dass Sie den vollständigen Link verwenden.
+                            </p>
+                        </div>
+                    }
+
+                    <hr class="my-4">
+
+                    <div class="contact-info">
+                        <h5 class="mb-3">Benötigen Sie Hilfe?</h5>
+                        <p class="text-muted">
+                            Wenden Sie sich an das Tournament-Team für Unterstützung.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <p class="text-muted">
+                    <small>
+                        <i class="bi bi-clock"></i>
+                        @DateTime.UtcNow.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")
+                    </small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .error-icon {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .contact-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+    </style>
+}

@@ -1,0 +1,290 @@
+@model BreakerTournament.Models.PlayerMatchHistory
+@{
+    ViewData["Title"] = $"{Model.GameName}#{Model.TagLine}";
+}
+
+<div class="container-fluid py-4" style="background: linear-gradient(135deg, #0a192f 0%, #172a45 100%); min-height: 100vh;">
+    
+    <!-- Header: Spieler-Info -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="profile-header" style="background: linear-gradient(135deg, #1e3a5f 0%, #2a5298 100%); border-radius: 12px; padding: 2rem; box-shadow: 0 8px 16px rgba(0,0,0,0.3);">
+                <div class="row align-items-center">
+                    <!-- Summoner Icon -->
+                    <div class="col-md-2 text-center">
+                        <div class="summoner-icon-container">
+                            <img src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/@(Model.CurrentStats?.ProfileIconId ?? 0).png" 
+                                 alt="Summoner Icon" 
+                                 class="summoner-icon"
+                                 style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid #c89b3c; box-shadow: 0 4px 12px rgba(200,155,60,0.5);">
+                            <div class="summoner-level" style="background: #0a192f; color: #c89b3c; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 12px; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); border: 2px solid #c89b3c;">
+                                @(Model.CurrentStats?.SummonerLevel ?? 0)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Spieler-Info -->
+                    <div class="col-md-6">
+                        <h1 class="display-4 mb-2" style="color: #fff; font-weight: 700;">
+                            @Model.GameName<span style="color: #888;">#@Model.TagLine</span>
+                        </h1>
+                        
+                        @if (Model.CurrentStats != null)
+                        {
+                            <div class="rank-badges d-flex gap-3 mb-3">
+                                @if (!string.IsNullOrEmpty(Model.CurrentStats.SoloQueueTier))
+                                {
+                                    <div class="rank-card" style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; border-left: 4px solid #c89b3c;">
+                                        <div class="rank-queue" style="color: #888; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Ranked Solo/Duo</div>
+                                        <div class="rank-tier" style="color: #c89b3c; font-size: 1.5rem; font-weight: 700;">
+                                            @Model.CurrentStats.SoloQueueTier @Model.CurrentStats.SoloQueueRank
+                                        </div>
+                                        <div class="rank-lp" style="color: #fff; font-size: 1.1rem;">
+                                            @Model.CurrentStats.SoloQueueLP LP
+                                        </div>
+                                        <div class="rank-winrate" style="color: #888; font-size: 0.9rem;">
+                                            @Model.CurrentStats.SoloQueueWins W / @Model.CurrentStats.SoloQueueLosses L
+                                            (@Math.Round((double)Model.CurrentStats.SoloQueueWins / (Model.CurrentStats.SoloQueueWins + Model.CurrentStats.SoloQueueLosses) * 100, 1)%)
+                                        </div>
+                                    </div>
+                                }
+                                
+                                @if (!string.IsNullOrEmpty(Model.CurrentStats.FlexQueueTier))
+                                {
+                                    <div class="rank-card" style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 8px; border-left: 4px solid #5383e8;">
+                                        <div class="rank-queue" style="color: #888; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Ranked Flex</div>
+                                        <div class="rank-tier" style="color: #5383e8; font-size: 1.5rem; font-weight: 700;">
+                                            @Model.CurrentStats.FlexQueueTier @Model.CurrentStats.FlexQueueRank
+                                        </div>
+                                        <div class="rank-lp" style="color: #fff; font-size: 1.1rem;">
+                                            @Model.CurrentStats.FlexQueueLP LP
+                                        </div>
+                                        <div class="rank-winrate" style="color: #888; font-size: 0.9rem;">
+                                            @Model.CurrentStats.FlexQueueWins W / @Model.CurrentStats.FlexQueueLosses L
+                                            (@Math.Round((double)Model.CurrentStats.FlexQueueWins / (Model.CurrentStats.FlexQueueWins + Model.CurrentStats.FlexQueueLosses) * 100, 1)%)
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        
+                        <!-- Gesamt-Statistiken (letzte 20 Spiele) -->
+                        <div class="overall-stats d-flex gap-4" style="color: #fff; font-size: 1.1rem;">
+                            <div>
+                                <strong>@Model.TotalGamesPlayed</strong> <span style="color: #888;">Spiele</span>
+                            </div>
+                            <div>
+                                <span style="color: #5383e8;">@Model.TotalWins W</span> / 
+                                <span style="color: #e84057;">@Model.TotalLosses L</span>
+                            </div>
+                            <div>
+                                <strong style="color: #c89b3c;">@Model.OverallWinRate%</strong> <span style="color: #888;">Winrate</span>
+                            </div>
+                            <div>
+                                <strong>@Model.AvgKDA</strong> <span style="color: #888;">Avg KDA</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Account-Verknüpfung -->
+                    <div class="col-md-4 text-end">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-action="LinkAccount" method="post" class="d-inline">
+                                <input type="hidden" name="gameName" value="@Model.GameName" />
+                                <input type="hidden" name="tagLine" value="@Model.TagLine" />
+                                <button type="submit" class="btn btn-warning btn-lg">
+                                    <i class="bi bi-link-45deg me-2"></i>
+                                    Account verknüpfen
+                                </button>
+                            </form>
+                            
+                            <form asp-action="RefreshStats" method="post" class="d-inline mt-2">
+                                <input type="hidden" name="gameName" value="@Model.GameName" />
+                                <input type="hidden" name="tagLine" value="@Model.TagLine" />
+                                <button type="submit" class="btn btn-outline-light">
+                                    <i class="bi bi-arrow-repeat me-2"></i>
+                                    Aktualisieren
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Linke Spalte: Match History -->
+        <div class="col-lg-8 mb-4">
+            <div class="match-history-section">
+                <h3 class="section-title mb-3" style="color: #fff; font-weight: 700;">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Match History
+                </h3>
+                
+                @if (Model.RecentMatches.Any())
+                {
+                    <div class="matches-list">
+                        @foreach (var match in Model.RecentMatches)
+                        {
+                            var winClass = match.Win ? "match-win" : "match-loss";
+                            var winBg = match.Win ? "rgba(83, 131, 232, 0.15)" : "rgba(232, 64, 87, 0.15)";
+                            var winBorder = match.Win ? "#5383e8" : "#e84057";
+                            
+                            <div class="match-card @winClass mb-3" style="background: @winBg; border-left: 4px solid @winBorder; border-radius: 8px; padding: 1rem; transition: all 0.2s;">
+                                <div class="row align-items-center">
+                                    <!-- Ergebnis -->
+                                    <div class="col-auto">
+                                        <div class="match-result text-center" style="min-width: 60px;">
+                                            <div class="result-badge" style="font-weight: 700; font-size: 1.2rem; color: @(match.Win ? "#5383e8" : "#e84057");">
+                                                @(match.Win ? "SIEG" : "NIEDERLAGE")
+                                            </div>
+                                            <div class="match-queue" style="color: #888; font-size: 0.75rem;">
+                                                @match.QueueName
+                                            </div>
+                                            <div class="match-duration" style="color: #888; font-size: 0.75rem;">
+                                                @match.GameDurationFormatted
+                                            </div>
+                                            <div class="match-date" style="color: #888; font-size: 0.7rem;">
+                                                @match.GameDate.ToString("dd.MM.yyyy")
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Champion -->
+                                    <div class="col-auto">
+                                        <div class="champion-icon" style="position: relative;">
+                                            <img src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/@(match.ChampionName).png" 
+                                                 alt="@match.ChampionName" 
+                                                 style="width: 60px; height: 60px; border-radius: 8px; border: 2px solid @winBorder;"
+                                                 onerror="this.src='https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png'">
+                                            <div class="champ-level" style="position: absolute; bottom: -5px; right: -5px; background: #0a192f; color: #fff; font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 50%; border: 2px solid @winBorder;">
+                                                @match.ChampLevel
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- KDA & Stats -->
+                                    <div class="col">
+                                        <div class="match-stats" style="color: #fff;">
+                                            <div class="kda mb-1">
+                                                <span class="kills" style="font-weight: 700; font-size: 1.3rem;">@match.Kills</span>
+                                                <span style="color: #888;"> / </span>
+                                                <span class="deaths" style="font-weight: 700; font-size: 1.3rem; color: #e84057;">@match.Deaths</span>
+                                                <span style="color: #888;"> / </span>
+                                                <span class="assists" style="font-weight: 700; font-size: 1.3rem;">@match.Assists</span>
+                                                <span class="kda-ratio ms-3" style="color: #c89b3c; font-weight: 700; font-size: 1.1rem;">
+                                                    @match.KDA:1 KDA
+                                                </span>
+                                            </div>
+                                            
+                                            <div class="secondary-stats" style="color: #888; font-size: 0.9rem;">
+                                                <span class="cs me-3">
+                                                    <i class="bi bi-coin me-1"></i>
+                                                    @match.TotalCS CS (@match.CSPerMin/min)
+                                                </span>
+                                                <span class="gold me-3">
+                                                    <i class="bi bi-currency-exchange me-1"></i>
+                                                    @(match.GoldEarned / 1000)k Gold
+                                                </span>
+                                                <span class="damage">
+                                                    <i class="bi bi-lightning-fill me-1"></i>
+                                                    @(match.TotalDamage / 1000)k Schaden
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Items -->
+                                    <div class="col-auto">
+                                        <div class="items d-flex gap-1">
+                                            @for (int i = 0; i < 7; i++)
+                                            {
+                                                var itemId = match.Items[i];
+                                                if (itemId > 0)
+                                                {
+                                                    <img src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/item/@(itemId).png" 
+                                                         alt="Item" 
+                                                         style="width: 32px; height: 32px; border-radius: 4px; border: 1px solid #444;">
+                                                }
+                                                else
+                                                {
+                                                    <div style="width: 32px; height: 32px; background: rgba(0,0,0,0.3); border-radius: 4px; border: 1px solid #222;"></div>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        Keine Match History verfügbar.
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <!-- Rechte Spalte: Champion Stats -->
+        <div class="col-lg-4 mb-4">
+            <div class="champion-stats-section">
+                <h3 class="section-title mb-3" style="color: #fff; font-weight: 700;">
+                    <i class="bi bi-bar-chart-fill me-2"></i>
+                    Champion Statistiken
+                </h3>
+                
+                @if (Model.ChampionStats.Any())
+                {
+                    <div class="champion-stats-list">
+                        @foreach (var champ in Model.ChampionStats.OrderByDescending(c => c.Value.GamesPlayed).Take(10))
+                        {
+                            <div class="champion-stat-card mb-2" style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 0.75rem; border: 1px solid rgba(255,255,255,0.1);">
+                                <div class="row align-items-center">
+                                    <div class="col-auto">
+                                        <img src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/@(champ.Value.ChampionName).png" 
+                                             alt="@champ.Value.ChampionName" 
+                                             style="width: 40px; height: 40px; border-radius: 50%;"
+                                             onerror="this.src='https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png'">
+                                    </div>
+                                    <div class="col">
+                                        <div class="champ-name" style="color: #fff; font-weight: 600;">@champ.Value.ChampionName</div>
+                                        <div class="champ-games" style="color: #888; font-size: 0.85rem;">
+                                            @champ.Value.GamesPlayed Spiele - 
+                                            <span style="color: @(champ.Value.WinRate >= 50 ? "#5383e8" : "#e84057");">@champ.Value.WinRate% WR</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto text-end">
+                                        <div class="champ-kda" style="color: #c89b3c; font-weight: 700;">@champ.Value.AvgKDA KDA</div>
+                                        <div class="champ-cs" style="color: #888; font-size: 0.85rem;">@champ.Value.AvgCS CS</div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        Keine Champion-Daten verfügbar.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.match-card:hover {
+    transform: translateX(5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.summoner-icon-container {
+    position: relative;
+    display: inline-block;
+}
+</style>

@@ -1,0 +1,45 @@
+@model IEnumerable<Match>
+@{
+    ViewData["Title"] = "Ergebnisse";
+}
+
+<div class="container py-5">
+    <h1 class="mb-4">Ergebnisse</h1>
+    
+    @if (Model.Any())
+    {
+        <div class="row g-3">
+            @foreach (var match in Model)
+            {
+                <div class="col-md-6">
+                    <div class="match-card">
+                        <div class="match-header">
+                            <span class="match-round">@match.Round</span>
+                            @if (match.ScheduledTime.HasValue)
+                            {
+                                <span class="match-time">@match.ScheduledTime.Value.ToString("dd.MM.yyyy")</span>
+                            }
+                        </div>
+                        <div class="match-body">
+                            <div class="match-team @(match.WinnerTeamId == match.Team1Id ? "winner" : "")">
+                                <span class="team-name">@match.Team1?.TeamName</span>
+                                <span class="team-score">@match.Team1Score</span>
+                            </div>
+                            <div class="match-vs">-</div>
+                            <div class="match-team @(match.WinnerTeamId == match.Team2Id ? "winner" : "")">
+                                <span class="team-name">@match.Team2?.TeamName</span>
+                                <span class="team-score">@match.Team2Score</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Noch keine Ergebnisse verfügbar.
+        </div>
+    }
+</div>
